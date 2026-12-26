@@ -93,8 +93,35 @@ DISTILL_TEMP_K = 304.8
 ATMOSPHERE_BAR = 1.01325
 # ChemSep silicon case: the chlorosilane split is specified to at least 99.9 mol%.
 DISTILL_PURITY = 0.999
-# Tray spacing is a design choice for a column of this diameter, not a derived length.
+# Tray spacing is a design choice, not a derived length.
 TRAY_SPACING_MM = 300.0
+# Column wall, millimetres. A fabrication choice around the flood diameter.
+COLUMN_WALL_MM = 10.0
+# Siemens pilot plant, Hata and Akiyama 1971, DOI 10.2473/shigentosozai1953.87.994_39.
+# Measured silicon yield from trichlorosilane was 25 to 30 percent.
+# Hata, Bulletin of the Japan Institute of Metals, 1981, states the split as
+# roughly 25 percent silicon, 25 percent silicon tetrachloride, and 50 percent
+# unreacted trichlorosilane. The column is sized at that lower yield.
+SIEMENS_SI_YIELD = 0.25
+SIEMENS_STC_YIELD = 0.25
+SIEMENS_TCS_REMAINING = 0.50
+H2_TO_TCS_LOW = 10.0
+H2_TO_TCS_HIGH = 20.0
+# CAMEO trichlorosilane tables, June 1999.
+# Saturated liquid density at 68 F, and saturated vapor density at 90 F.
+TCS_LIQUID_LB_FT3 = 83.750
+TCS_VAPOR_LB_FT3 = 0.33960
+LB_FT3_TO_KG_M3 = 16.01846337396
+# Operating reflux is 1.2 times the Underwood minimum. A design choice.
+REFLUX_OVER_MINIMUM = 1.2
+# Stack: three 5 nm silicon sheets and two 10 nm SiGe gaps, 35 nm tall.
+STACK_SI_NM = 15.0
+STACK_SIGE_NM = 20.0
+# EP0259759: silane at 550 C grows silicon at approximately 0.5 nm/min.
+SI_EPI_NM_MIN = 0.5
+# Nanosheet stack at or below 500 C with disilane and digermane:
+# SiGe above 5 nm/min. The time below uses 5 nm/min, so it is an upper bound.
+SIGE_EPI_NM_MIN = 5.0
 
 
 def oxidation_minutes(temp_c: int, thickness_nm: float, initial_nm: float = NATIVE_OXIDE_NM) -> float:
@@ -259,20 +286,110 @@ def fenske_stages(alpha: float, purity: float = DISTILL_PURITY) -> float:
     return math.log((xd / (1.0 - xd)) * ((1.0 - xb) / xb)) / math.log(alpha)
 
 
+def underwood_minimum_reflux(alpha: float, feed_tcs: float, distillate_tcs: float) -> float:
+    """Binary minimum reflux for a saturated-liquid feed.
+
+    Rmin = 1/(alpha-1) * (xd/z - alpha*(1-xd)/(1-z)).
+    """
+    if not 0.0 < feed_tcs < 1.0:
+        raise ValueError("feed fraction must lie between 0 and 1")
+    return (1.0 / (alpha - 1.0)) * (
+        distillate_tcs / feed_tcs - alpha * (1.0 - distillate_tcs) / (1.0 - feed_tcs)
+    )
+
+
+def gilliland_stages(stages_min: float, reflux: float, reflux_min: float) -> float:
+    """Eduljee form of the Gilliland correlation, Hydrocarbon Processing, 1975.
+
+    Y = 0.75 * (1 - X**0.5668), with X = (R - Rmin)/(R + 1)
+    and Y = (N - Nmin)/(N + 1).
+    """
+    if reflux <= reflux_min:
+        raise ValueError("operating reflux must exceed the minimum")
+    x = (reflux - reflux_min) / (reflux + 1.0)
+    y = 0.75 * (1.0 - x**0.5668)
+    return (stages_min + y) / (1.0 - y)
+
+
+def souders_brown_k_m_s(spacing_m: float = TRAY_SPACING_MM / 1000.0) -> float:
+    """Allowable-velocity coefficient from tray spacing.
+
+    K = -0.171 T^2 + 0.27 T - 0.047, T in metres, K in m/s.
+    The spacing form is the published Souders-Brown correlation used for
+    preliminary diameter. At 300 mm the coefficient is 0.01861 m/s.
+    """
+    return -0.171 * spacing_m**2 + 0.27 * spacing_m - 0.047
+
+
+def epitaxy_plan() -> dict:
+    """Stack growth time from published rates.
+
+    Silicon uses the silane rate at 550 C. SiGe uses the lower end of the
+    published rate above 5 nm/min, so the SiGe time is an upper bound.
+    Source and drain thickness is not a fixed number here, so that time
+    stays with the thickness the later process chooses.
+    """
+    silicon_min = STACK_SI_NM / SI_EPI_NM_MIN
+    sige_min = STACK_SIGE_NM / SIGE_EPI_NM_MIN
+    return {
+        "silicon_nm": STACK_SI_NM,
+        "sige_nm": STACK_SIGE_NM,
+        "silicon_min": silicon_min,
+        "sige_min_max": sige_min,
+        "stack_min_max": silicon_min + sige_min,
+    }
+
+
 def distillation_plan() -> dict:
     alpha = relative_volatility()
     stages = fenske_stages(alpha)
-    stage_count = math.ceil(stages - 1e-12)
-    height_mm = stage_count * TRAY_SPACING_MM
     # Stoichiometric trichlorosilane for the crystal charge, at complete conversion.
-    # Real Siemens conversion is lower, so this mass is a lower bound.
-    tcs_kg = crystal_plan()["charge_kg"] / SI_MOLAR_KG * TCS_MOLAR_KG
+    charge_kg = crystal_plan()["charge_kg"]
+    tcs_kg = charge_kg / SI_MOLAR_KG * TCS_MOLAR_KG
+    silicon_mol = charge_kg / SI_MOLAR_KG
+    fed_mol = silicon_mol / SIEMENS_SI_YIELD
+    exhaust_tcs_mol = SIEMENS_TCS_REMAINING * fed_mol
+    exhaust_stc_mol = SIEMENS_STC_YIELD * fed_mol
+    feed_mol = exhaust_tcs_mol + exhaust_stc_mol
+    feed_tcs = exhaust_tcs_mol / feed_mol
+    reflux_min = underwood_minimum_reflux(alpha, feed_tcs, DISTILL_PURITY)
+    reflux = REFLUX_OVER_MINIMUM * reflux_min
+    stages_op = gilliland_stages(stages, reflux, reflux_min)
+    stage_count = math.ceil(stages_op - 1e-12)
+    height_mm = stage_count * TRAY_SPACING_MM
+    distillate_mol = feed_mol * (feed_tcs - (1.0 - DISTILL_PURITY)) / (
+        DISTILL_PURITY - (1.0 - DISTILL_PURITY)
+    )
+    vapor_mol = distillate_mol * (reflux + 1.0)
+    hours = siemens_plan(charge_kg)["hours"]
+    vapor_mol_s = vapor_mol / (hours * 3600.0)
+    rho_l = TCS_LIQUID_LB_FT3 * LB_FT3_TO_KG_M3
+    rho_v = TCS_VAPOR_LB_FT3 * LB_FT3_TO_KG_M3
+    velocity = souders_brown_k_m_s() * math.sqrt((rho_l - rho_v) / rho_v)
+    volume_m3_s = vapor_mol_s * TCS_MOLAR_KG / rho_v
+    area_m2 = volume_m3_s / velocity
+    diameter_mm = math.sqrt(4.0 * area_m2 / math.pi) * 1000.0
+    inner_mm = math.ceil(diameter_mm - 1e-9)
     return {
         "alpha": alpha,
         "stages_min": stages,
+        "stages_operating": stages_op,
         "stage_count": stage_count,
         "height_mm": height_mm,
         "tcs_kg": tcs_kg,
+        "tcs_fed_kg": fed_mol * TCS_MOLAR_KG,
+        "feed_tcs": feed_tcs,
+        "reflux_min": reflux_min,
+        "reflux": reflux,
+        "diameter_mm": diameter_mm,
+        "inner_mm": inner_mm,
+        "outer_mm": inner_mm + 2.0 * COLUMN_WALL_MM,
+        "velocity_m_s": velocity,
+        "rho_liquid": rho_l,
+        "rho_vapor": rho_v,
+        "hours": hours,
+        "h2_mol_low": H2_TO_TCS_LOW * fed_mol,
+        "h2_mol_high": H2_TO_TCS_HIGH * fed_mol,
         "tb_tcs_c": antoine_boiling_k(TCS_ANTOINE) - 273.15,
         "tb_stc_c": antoine_boiling_k(STC_ANTOINE) - 273.15,
     }
@@ -342,8 +459,11 @@ def heat_schedule() -> list[dict]:
         {
             "step": "Stack and source-drain epitaxy",
             "temp_c": 550,
-            "time": "set by the film thickness and the measured growth rate",
-            "why": "SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that.",
+            "time": (
+                f"silicon sheets {epitaxy_plan()['silicon_min']:.0f} min at 0.5 nm/min; "
+                f"SiGe gaps under {epitaxy_plan()['sige_min_max']:.0f} min"
+            ),
+            "why": "SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that. SiGe itself is grown at 500 C.",
         },
         {
             "step": "SiGe release",
@@ -449,13 +569,31 @@ def build_text() -> str:
     w(f"  Antoine boiling point, TCS     {distill['tb_tcs_c']:.1f} C")
     w(f"  Antoine boiling point, SiCl4   {distill['tb_stc_c']:.1f} C")
     w(f"  relative volatility at {DISTILL_TEMP_K:.1f} K   {distill['alpha']:.2f}")
-    w(f"  Fenske stages at {DISTILL_PURITY*100:.1f} percent     {distill['stages_min']:.1f}, so {distill['stage_count']} stages")
+    w(f"  Fenske stages at {DISTILL_PURITY*100:.1f} percent     {distill['stages_min']:.1f}")
+    w(f"  Underwood minimum reflux         {distill['reflux_min']:.2f}")
+    w(f"  operating reflux, 1.2 times that {distill['reflux']:.2f}")
+    w(f"  Gilliland stages                 {distill['stages_operating']:.1f}, so {distill['stage_count']} stages")
     w(f"  shell height at {TRAY_SPACING_MM:.0f} mm trays     {distill['height_mm']:.0f} mm")
     w(f"  stoichiometric TCS for the charge {distill['tcs_kg']:.1f} kg")
+    w(f"  TCS fed at 25 percent yield    {distill['tcs_fed_kg']:.1f} kg")
+    w(f"  flood diameter                 {distill['diameter_mm']:.1f} mm, shell inner {distill['inner_mm']:.0f} mm")
+    w(f"  hydrogen feed, H2/TCS 10 to 20 {distill['h2_mol_low']:.0f} to {distill['h2_mol_high']:.0f} mol")
     w("  Relative volatility is the ratio of the two Antoine vapor pressures.")
-    w("  Fenske is the minimum stage count at total reflux. Finite reflux needs more stages.")
-    w("  The stoichiometric mass assumes complete conversion of that TCS to silicon.")
-    w("  Column diameter is not set here: the vapor load needs a measured conversion.")
+    w("  The pilot yield is 25 to 30 percent. The column uses 25 percent, the heavier feed.")
+    w("  Of the fed trichlorosilane, 25 percent becomes silicon, 25 percent becomes silicon tetrachloride, and 50 percent leaves unreacted.")
+    w("  The column runs during the Siemens growth, so the vapor load is the exhaust divided by that time.")
+    w("  Liquid density is the CAMEO value at 68 F. Vapor density is the CAMEO value at 90 F.")
+    w("  Diameter is the Souders-Brown flood diameter at 300 mm tray spacing.")
+    epi = epitaxy_plan()
+    w("")
+    w("Stack epitaxy")
+    w(f"  silicon, three sheets          {epi['silicon_nm']:.0f} nm")
+    w(f"  silicon time at 0.5 nm/min     {epi['silicon_min']:.0f} min, silane, 550 C")
+    w(f"  SiGe, two gaps                 {epi['sige_nm']:.0f} nm")
+    w(f"  SiGe time at 5 nm/min          {epi['sige_min_max']:.0f} min upper bound, 500 C")
+    w("  The silicon rate is the published silane rate at 550 C, approximately 0.5 nm/min.")
+    w("  The SiGe rate is the published nanosheet rate above 5 nm/min at or below 500 C.")
+    w("  Source and drain thickness is not fixed here, so that growth time stays with the chosen thickness.")
     w("")
     w("Machines added for the raw-material start")
     w("  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor")

@@ -46,6 +46,8 @@ Edge budget, NA 0.55, with Gaussian resist blur
   Space left is 11 nm minus both 3-sigma photon edges after that blur.
   Overlay has to fit in the space that remains.
   That remainder is the 3-sigma overlay allowance after the blur in that row.
+  The overlay tool is specified to hold 3-sigma overlay inside that allowance.
+  At 3 nm resist blur the allowance is the space left in that row.
   An actinic inspection at 13.5 nm sees multilayer defects the CD-SEM misses.
 
 Line count

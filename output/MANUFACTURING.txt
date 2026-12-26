@@ -50,8 +50,8 @@ Heat treatments
            2 min, 1 to 10 Torr hydrogen
            Native oxide leaves the seed. Used once, before any SiGe is grown. An 800 C bake after the stack would pass the Ge reflow limit.
    550 C  Stack and source-drain epitaxy
-           set by the film thickness and the measured growth rate
-           SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that.
+           silicon sheets 30 min at 0.5 nm/min; SiGe gaps under 4 min
+           SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that. SiGe itself is grown at 500 C.
    500 C  SiGe release
            stopped when the gap is clear
            HCl removes SiGe and leaves silicon. 500 C is the published selective-etch temperature for this stack.
@@ -98,13 +98,30 @@ Distillation, trichlorosilane from silicon tetrachloride
   Antoine boiling point, TCS     31.7 C
   Antoine boiling point, SiCl4   57.1 C
   relative volatility at 304.8 K   2.44
-  Fenske stages at 99.9 percent     15.5, so 16 stages
-  shell height at 300 mm trays     4800 mm
+  Fenske stages at 99.9 percent     15.5
+  Underwood minimum reflux         1.03
+  operating reflux, 1.2 times that 1.24
+  Gilliland stages                 36.1, so 37 stages
+  shell height at 300 mm trays     11100 mm
   stoichiometric TCS for the charge 38.1 kg
+  TCS fed at 25 percent yield    152.5 kg
+  flood diameter                 19.2 mm, shell inner 20 mm
+  hydrogen feed, H2/TCS 10 to 20 11259 to 22519 mol
   Relative volatility is the ratio of the two Antoine vapor pressures.
-  Fenske is the minimum stage count at total reflux. Finite reflux needs more stages.
-  The stoichiometric mass assumes complete conversion of that TCS to silicon.
-  Column diameter is not set here: the vapor load needs a measured conversion.
+  The pilot yield is 25 to 30 percent. The column uses 25 percent, the heavier feed.
+  Of the fed trichlorosilane, 25 percent becomes silicon, 25 percent becomes silicon tetrachloride, and 50 percent leaves unreacted.
+  The column runs during the Siemens growth, so the vapor load is the exhaust divided by that time.
+  Liquid density is the CAMEO value at 68 F. Vapor density is the CAMEO value at 90 F.
+  Diameter is the Souders-Brown flood diameter at 300 mm tray spacing.
+
+Stack epitaxy
+  silicon, three sheets          15 nm
+  silicon time at 0.5 nm/min     30 min, silane, 550 C
+  SiGe, two gaps                 20 nm
+  SiGe time at 5 nm/min          4 min upper bound, 500 C
+  The silicon rate is the published silane rate at 550 C, approximately 0.5 nm/min.
+  The SiGe rate is the published nanosheet rate above 5 nm/min at or below 500 C.
+  Source and drain thickness is not fixed here, so that growth time stays with the chosen thickness.
 
 Machines added for the raw-material start
   submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor

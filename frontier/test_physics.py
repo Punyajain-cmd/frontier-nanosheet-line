@@ -177,7 +177,16 @@ def test_source_and_edge() -> None:
     distill = distillation_plan()
     assert 2.2 < relative_volatility() < 2.7
     assert 14.0 < distill["stages_min"] < 17.0
+    assert distill["stages_operating"] > distill["stages_min"]
+    assert distill["tcs_fed_kg"] > distill["tcs_kg"]
+    assert 10.0 < distill["diameter_mm"] < 40.0
+    assert distill["inner_mm"] >= distill["diameter_mm"]
     assert distill["height_mm"] >= 4500.0
+    from frontier.manufacture import epitaxy_plan
+
+    epi = epitaxy_plan()
+    assert epi["silicon_min"] == 30.0
+    assert epi["sige_min_max"] == 4.0
 
 
 if __name__ == "__main__":

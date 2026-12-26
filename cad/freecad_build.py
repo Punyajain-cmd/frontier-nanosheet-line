@@ -105,7 +105,10 @@ def machines():
     crystal = crystal_plan()
     siemens = siemens_plan(crystal["charge_kg"])
     leg = siemens["length_m"] * 1000.0 / 2.0
-    column_h = distillation_plan()["height_mm"]
+    column = distillation_plan()
+    column_h = column["height_mm"]
+    column_outer = column["outer_mm"] / 2.0
+    column_inner = column["inner_mm"] / 2.0
     crucible_r = crystal["crucible_mm"] / 2.0
     return {
         "arc_furnace": [
@@ -123,10 +126,10 @@ def machines():
             cyl("gas_outlet", 0, 0, 900, 40, 80),
         ],
         "distillation_column": [
-            tube("column", 0, 0, 0, 80, 70, column_h),
-            cyl("reboiler", 0, 0, -300, 120, 300),
-            cyl("condenser", 0, 0, column_h, 100, 250),
-            box("feed", 80, -20, column_h / 2.0, 160, 40, 40),
+            tube("column", 0, 0, 0, column_outer, column_inner, column_h),
+            cyl("reboiler", 0, 0, -300, column_outer + 20.0, 300),
+            cyl("condenser", 0, 0, column_h, column_outer + 10.0, 250),
+            box("feed", column_outer, -20, column_h / 2.0, column_outer * 2.0, 40, 40),
         ],
         "siemens_reactor": [
             tube("bell", 0, 0, 0, 220, 200, leg + 250),

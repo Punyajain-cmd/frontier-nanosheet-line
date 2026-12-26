@@ -37,8 +37,9 @@ R2. React the metallurgical silicon with hydrogen chloride at 300 C.
 
 R3. Distill the chlorosilanes.
     Trichlorosilane boils near 31.7 C and silicon tetrachloride near 57.1 C
-    on the Antoine fits. Relative volatility is 2.44. Fenske needs 16 stages
-    at 99.9 percent. At 300 mm tray spacing the shell is 4800 mm.
+    on the Antoine fits. Relative volatility is 2.44. Fenske needs 15.5 stages
+    at 99.9 percent. At reflux 1.24 the Gilliland count is 37 stages.
+    At 300 mm tray spacing the shell is 11100 mm. The flood diameter is 19.2 mm.
     Machine: distillation column.
 
 R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
@@ -47,7 +48,8 @@ R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
 
 The heat schedule for the chip itself is in MANUFACTURING.txt.
 Oxide and bond anneal are 1000 C. The hydrogen bake is 800 C and happens
-only before the SiGe stack. Epitaxy is 550 C. The SiGe release is 500 C.
+only before the SiGe stack. Silicon epitaxy is 550 C. SiGe epitaxy is 500 C.
+The SiGe release is 500 C.
 Hafnium oxide is deposited at 300 C for 31 cycles and annealed at 550 C.
 Copper and the low-k dielectric stay at or below 400 C.
 After the inner-spacer etch the wafer enters the epitaxy reactor through a
@@ -90,9 +92,12 @@ CHANNEL
    assumes crystal silicon.
    Machine: wet bench.
 
-8. Grow Si 5 nm, SiGe 10 nm, three times, silicon on top, at 550 C.
+8. Grow Si 5 nm, SiGe 10 nm, three times, silicon on top.
    5 nm is the sheet in the electrostatics. 10 nm of SiGe becomes the gap the
-   gate fills. The sacrificial layer is 30 percent germanium, so the later
+   gate fills. The stack is 35 nm: 15 nm of silicon and 20 nm of SiGe.
+   Silicon grows at 550 C with silane, about 0.5 nm/min, so 30 min.
+   SiGe grows at 500 C. The published rate is above 5 nm/min, so 4 min is an upper bound.
+   The sacrificial layer is 30 percent germanium, so the later
    HCl release removes it and leaves the silicon. Selectivity is about 55 to 1.
    Machine: epitaxy reactor.
 
@@ -332,7 +337,7 @@ MACHINES TO BUILD
 
  1 Arc furnace          quartz and carbon to metallurgical silicon
  2 Trichlorosilane reactor   silicon to SiHCl3 at 300 C
- 3 Distillation column  purify the chlorosilanes, 16 stages, 4800 mm shell
+ 3 Distillation column  purify the chlorosilanes, 37 stages, 11100 mm shell
  4 Siemens reactor      polysilicon rods at 1100 C
  5 Crystal puller       one silicon crystal, 150 mm wafer
  6 Wire saw             wafers from the boule
@@ -341,7 +346,7 @@ MACHINES TO BUILD
  9 Grinder              seed wafer bulk
 10 Polisher             seed, isolation, gate uncover, contacts, every copper level
 11 Wet bench            pre-epi clean and strips
-12 Epitaxy reactor      550 C stack and source-drain, load lock, 500 C SiGe release
+12 Epitaxy reactor      550 C silicon, 500 C SiGe, load lock, 500 C SiGe release
 13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
 14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
 15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper

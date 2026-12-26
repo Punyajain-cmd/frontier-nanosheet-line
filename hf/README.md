@@ -11,4 +11,4 @@ Computed design of a 3-sheet nanosheet chip, the NA 0.55 scanner that prints its
 - Closing report: `output/PROJECT.txt`
 - Source: `frontier/`
 
-The 5 percent in-band conversion is an input. The hydrogen attenuation, 0.0078 /m at 5 Pa, is an input. The droplet and the drive-laser pulse are outside the optical design.
+The 5 percent in-band conversion is an input. The hydrogen attenuation, 0.0078 /m at 5 Pa, is an input. The Siemens yield used for the distillation load is 25 percent, the lower end of a published 25 to 30 percent pilot range. The droplet and the drive-laser pulse are outside the optical design.
