@@ -112,7 +112,7 @@ export default function ChipProcess() {
           [
             "8",
             "Grow Si 5 nm, SiGe 10 nm, three times, silicon on top",
-            "Sheet thickness is the 5 nm in the electrostatics. The 10 nm SiGe is the suspension gap the gate later fills. SiGe exists so it can be removed and the silicon left behind.",
+            "Sheet thickness is the 5 nm in the electrostatics. The 10 nm SiGe is the suspension gap the gate later fills. Silicon takes 30 min at 0.5 nm/min and 550 C. SiGe at 500 C stays under 4 min.",
             "Epitaxy reactor",
           ],
           [
@@ -199,7 +199,7 @@ export default function ChipProcess() {
           [
             "21",
             "Grow in-situ doped n-type silicon on the sheet ends",
-            "Provides the 200 Ω·µm source-plus-drain resistance. Doping level is set to hit that resistance. It is an input, not a result.",
+            "Length 21 nm, width 22 nm. Provides the 200 Ω·µm source-plus-drain resistance. Doping is set to hit that resistance.",
             "Epitaxy reactor",
           ],
           [
@@ -211,7 +211,7 @@ export default function ChipProcess() {
           [
             "23",
             "Grow in-situ doped p-type SiGe on the PMOS sheet ends",
-            "Provides the 250 Ω·µm PMOS resistance. SiGe is the usual p-type source material. The PMOS mobility in the model is an input this material has to be consistent with.",
+            "Length 21 nm, width 34.66 nm. Provides the 250 Ω·µm PMOS resistance. SiGe is the p-type source material.",
             "Epitaxy reactor",
           ],
           [
@@ -358,8 +358,8 @@ export default function ChipProcess() {
           ["PMOS gate interface", "Higher work-function metal", "Thin, same |Vt| method", "Threshold"],
           ["SRAM dipole", "Dipole on the oxide, SRAM only", "Shifts 270 mV to 334 mV", "The tighter off-current"],
           ["Gate fill", "Tungsten", "Fills the cavity", "Conducts along the gate"],
-          ["NMOS source and drain", "Phosphorus-doped silicon", "Resistance 200 Ω·µm", "The external resistance"],
-          ["PMOS source and drain", "Boron-doped SiGe", "Resistance 250 Ω·µm", "The external resistance"],
+          ["NMOS source and drain", "Phosphorus-doped silicon", "21 nm by 22 nm, 200 Ω·µm", "The external resistance"],
+          ["PMOS source and drain", "Boron-doped SiGe", "21 nm by 34.66 nm, 250 Ω·µm", "The external resistance"],
           ["Contact", "Titanium liner, tungsten fill", "On the 45 nm pitch", "Reaches source, drain, and gate"],
           ["Around the copper", "SiCOH-class dielectric", "Permittivity 2.7, 12 nm gaps", "The wire capacitance"],
           ["Copper barrier and cap", "Sub-nm barrier, thin SiCN cap", "Inside the 12 nm copper cross-section and the 12 nm gap", "Stops copper diffusion"],
@@ -413,7 +413,7 @@ export default function ChipProcess() {
         rows={[
           ["Arc furnace", "Raw silicon", "Quartz and carbon to silicon, electrode zone near 2000 C", "The line starts at quartz"],
           ["Trichlorosilane reactor", "Raw silicon", "Silicon and hydrogen chloride at 300 C", "The purification feed"],
-          ["Distillation column", "Raw silicon", "16 stages, 4800 mm shell, TCS from SiCl4", "Electronic-grade feed for the rods"],
+          ["Distillation column", "Raw silicon", "37 stages, 11100 mm shell, 19.2 mm flood diameter", "Electronic-grade feed for the rods"],
           ["Siemens reactor", "Raw silicon", "Polysilicon rods at 1100 C", "The crystal-puller charge"],
           ["Crystal puller", "Wafer", "One 150 mm silicon crystal from a melt", "The sheet must be single crystal"],
           ["Wire saw", "Wafer", "Cut the boule into wafers", "Epitaxy needs a wafer"],
@@ -433,7 +433,7 @@ export default function ChipProcess() {
           ["Copper plating cell", "Chip", "Fill the three wire levels", "The copper cross-section"],
           ["Ellipsometer", "Measure", "Read the 0.9 nm electrical thickness and the 5 nm sheets", "Those thicknesses are the device"],
           ["CD-SEM", "Measure", "Measure the 14 nm gate and the 11 nm lines. Also inspect mask absorber defects", "The DIBL sensitivity to edge error"],
-          ["Overlay tool", "Measure", "Placement inside the space left after photon noise and resist blur", "The edge-placement result"],
+          ["Overlay tool", "Measure", "3-sigma overlay inside 6.96 nm at 3 nm resist blur", "The edge-placement result"],
           ["E-beam mask writer", "Mask", "Write the absorber at 4×, so an 11 nm wafer line is 44 nm on the mask", "The scanner is a mask projector"],
           ["Probe station", "Test", "Land on the aluminum pads and read current, threshold, and SRAM margins", "Close the electrical model"],
           ["Actinic mask inspector", "Mask", "Look at the multilayer with 13.5 nm light", "The CD-SEM cannot see buried multilayer defects"],

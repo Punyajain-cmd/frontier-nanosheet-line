@@ -103,7 +103,7 @@ The droplet, the nozzle, and the laser pulse are outside this optical design.
 
 ## 6. From quartz to the die
 
-The wafer is 150 mm, which holds 10 fields. A 100 mm wafer holds only 2. Isolation is 25 nm of thermal oxide, grown at 1000 C for 65 min. The seed is bonded and the stack is grown: 5 nm silicon, 10 nm SiGe at 30 percent Ge. The stack is 35 nm tall, 15 nm of silicon and 20 nm of SiGe. Silicon grows at 550 C with silane, about 0.5 nm/min, so 30 min. SiGe grows at 500 C. The published rate is above 5 nm/min, so 4 min is an upper bound. The gate dielectric is 0.4 nm chemical oxide plus hafnium oxide, 31 ALD cycles at 300 C, annealed at 550 C, landing at 0.90 nm electrical thickness. Threshold is a work function. Source and drain dopants are grown in. There is no well implant and no spike anneal.
+The wafer is 150 mm, which holds 10 fields. A 100 mm wafer holds only 2. Isolation is 25 nm of thermal oxide, grown at 1000 C for 65 min. The seed is bonded and the stack is grown: 5 nm silicon, 10 nm SiGe at 30 percent Ge. The stack is 35 nm tall, 15 nm of silicon and 20 nm of SiGe. Silicon grows at 550 C with silane, about 0.5 nm/min, so 30 min. SiGe grows at 500 C. The published rate is above 5 nm/min, so 4 min is an upper bound. The gate dielectric is 0.4 nm chemical oxide plus hafnium oxide, 31 ALD cycles at 300 C, annealed at 550 C, landing at 0.90 nm electrical thickness. Threshold is a work function. Source and drain length is 21 nm: the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers. NMOS width is 22 nm and PMOS width is 34.66 nm. The 200 ohm-um and 250 ohm-um resistances set the doping. There is no well implant and no spike anneal.
 
 Heat treatments do not share one furnace. The arc furnace runs near 2000 C, the Siemens rod at 1100 C, the melt at 1414 C, the oxide at 1000 C, the pre-epitaxy bake at 800 C, silicon epitaxy at 550 C, SiGe epitaxy and release at 500 C, and copper at or below 400 C.
 
@@ -113,7 +113,7 @@ Fourteen masks run on the one NA 0.55 scanner. Machine 26 inspects the mask mult
 
 ## 7. Limits
 
-The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
+The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
 
 ## References
 
@@ -247,14 +247,14 @@ def build_pdf() -> None:
     story.append(Paragraph("6. From quartz to the die", style["SectionHead"]))
     story.append(
         Paragraph(
-            "The wafer is 150 mm and holds 10 fields. Isolation is 25 nm of oxide grown at 1000 C for 65 min. Hafnium oxide takes 31 cycles at 300 C and a 550 C anneal. Threshold is a work function. There is no well implant. The stack is 15 nm of silicon and 20 nm of SiGe. Silicon grows in 30 min at the published silane rate of about 0.5 nm/min at 550 C. SiGe grows at 500 C, and 4 min is an upper bound at 5 nm/min. A Siemens pilot yield of 25 percent feeds 152.5 kg of trichlorosilane. Distillation uses relative volatility 2.44, reflux 1.24, and 37 stages, in an 11100 mm shell. The flood diameter is 19.2 mm. Fourteen masks run on one NA 0.55 scanner. Twenty-six machines take quartz to a probed die. The STEP files are editable sized bodies.",
+            "The wafer is 150 mm and holds 10 fields. Isolation is 25 nm of oxide grown at 1000 C for 65 min. Hafnium oxide takes 31 cycles at 300 C and a 550 C anneal. Threshold is a work function. There is no well implant. The stack is 15 nm of silicon and 20 nm of SiGe. Silicon grows in 30 min at the published silane rate of about 0.5 nm/min at 550 C. SiGe grows at 500 C, and 4 min is an upper bound at 5 nm/min. Source and drain length is 21 nm, from the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers. NMOS width is 22 nm and PMOS width is 34.66 nm. A Siemens pilot yield of 25 percent feeds 152.5 kg of trichlorosilane. Distillation uses relative volatility 2.44, reflux 1.24, and 37 stages, in an 11100 mm shell. The flood diameter is 19.2 mm. Fourteen masks run on one NA 0.55 scanner. Twenty-six machines take quartz to a probed die. The STEP files are editable sized bodies.",
             style["Body"],
         )
     )
     story.append(Paragraph("7. Limits", style["SectionHead"]))
     story.append(
         Paragraph(
-            "The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. The droplet and the drive-laser pulse are not designed.",
+            "The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.",
             style["Body"],
         )
     )

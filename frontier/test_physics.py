@@ -187,6 +187,10 @@ def test_source_and_edge() -> None:
     epi = epitaxy_plan()
     assert epi["silicon_min"] == 30.0
     assert epi["sige_min_max"] == 4.0
+    from frontier.manufacture import source_drain_plan
+
+    sd = source_drain_plan()
+    assert sd["length_nm"] == 21.0
 
 
 if __name__ == "__main__":

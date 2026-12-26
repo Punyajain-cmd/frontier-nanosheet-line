@@ -75,6 +75,7 @@ def build_project_text(files: list[Path]) -> str:
         "  Distillation: relative volatility 2.44, 37 stages at reflux 1.24, 11100 mm shell.",
         "  Flood diameter 19.2 mm. Trichlorosilane fed at 25 percent Siemens yield: 152.5 kg.",
         "  Stack epitaxy: 30 min of silicon at 0.5 nm/min, SiGe under 4 min.",
+        "  Source and drain: 21 nm long. NMOS width 22 nm. PMOS width 34.66 nm.",
         "  L/lambda is 1.47 at 14 nm. L/lambda = 1.50 at 14.25 nm, where DIBL is 24.7 mV/V.",
         "  Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur",
         "  is swept in FINISH.txt. Overlay has to fit in the space that remains.",

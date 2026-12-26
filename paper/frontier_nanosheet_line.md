@@ -71,7 +71,7 @@ The droplet, the nozzle, and the laser pulse are outside this optical design.
 
 ## 6. From quartz to the die
 
-The wafer is 150 mm, which holds 10 fields. A 100 mm wafer holds only 2. Isolation is 25 nm of thermal oxide, grown at 1000 C for 65 min. The seed is bonded and the stack is grown: 5 nm silicon, 10 nm SiGe at 30 percent Ge. The stack is 35 nm tall, 15 nm of silicon and 20 nm of SiGe. Silicon grows at 550 C with silane, about 0.5 nm/min, so 30 min. SiGe grows at 500 C. The published rate is above 5 nm/min, so 4 min is an upper bound. The gate dielectric is 0.4 nm chemical oxide plus hafnium oxide, 31 ALD cycles at 300 C, annealed at 550 C, landing at 0.90 nm electrical thickness. Threshold is a work function. Source and drain dopants are grown in. There is no well implant and no spike anneal.
+The wafer is 150 mm, which holds 10 fields. A 100 mm wafer holds only 2. Isolation is 25 nm of thermal oxide, grown at 1000 C for 65 min. The seed is bonded and the stack is grown: 5 nm silicon, 10 nm SiGe at 30 percent Ge. The stack is 35 nm tall, 15 nm of silicon and 20 nm of SiGe. Silicon grows at 550 C with silane, about 0.5 nm/min, so 30 min. SiGe grows at 500 C. The published rate is above 5 nm/min, so 4 min is an upper bound. The gate dielectric is 0.4 nm chemical oxide plus hafnium oxide, 31 ALD cycles at 300 C, annealed at 550 C, landing at 0.90 nm electrical thickness. Threshold is a work function. Source and drain length is 21 nm: the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers. NMOS width is 22 nm and PMOS width is 34.66 nm. The 200 ohm-um and 250 ohm-um resistances set the doping. There is no well implant and no spike anneal.
 
 Heat treatments do not share one furnace. The arc furnace runs near 2000 C, the Siemens rod at 1100 C, the melt at 1414 C, the oxide at 1000 C, the pre-epitaxy bake at 800 C, silicon epitaxy at 550 C, SiGe epitaxy and release at 500 C, and copper at or below 400 C.
 
@@ -81,7 +81,7 @@ Fourteen masks run on the one NA 0.55 scanner. Machine 26 inspects the mask mult
 
 ## 7. Limits
 
-The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
+The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
 
 ## References
 

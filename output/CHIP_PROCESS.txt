@@ -157,15 +157,17 @@ GATE
     Machine: resist track and EUV scanner.
 
 21. Grow in-situ doped n-type silicon on the sheet ends.
-    This is the 200 ohm-um source plus drain. The doping is set to hit that
-    resistance. The resistance is an input of the current model.
+    The source or drain is 21 nm long: 45 nm pitch minus the 14 nm gate
+    minus two 5 nm spacers. Width is 22 nm. This is the 200 ohm-um
+    source plus drain. The doping is set to hit that resistance.
     Machine: epitaxy reactor.
 
 22. Open the PMOS regions.
     Machine: resist track and EUV scanner.
 
 23. Grow in-situ doped p-type SiGe on the PMOS sheet ends.
-    This is the 250 ohm-um PMOS resistance.
+    Length is the same 21 nm. Width is 34.66 nm. This is the 250 ohm-um
+    PMOS resistance.
     Machine: epitaxy reactor.
 
 24. Fill with oxide.
@@ -294,8 +296,8 @@ NMOS gate interface     low work-function metal, 270 mV logic
 PMOS gate interface     higher work-function metal
 SRAM dipole             SRAM devices only, 334 mV
 Gate fill               tungsten
-NMOS source and drain   phosphorus-doped silicon, 200 ohm-um
-PMOS source and drain   boron-doped SiGe, 250 ohm-um
+NMOS source and drain   phosphorus-doped silicon, 21 nm by 22 nm, 200 ohm-um
+PMOS source and drain   boron-doped SiGe, 21 nm by 34.66 nm, 250 ohm-um
 Contact                 titanium liner, tungsten fill
 Dielectric              permittivity 2.7 around the copper
 Barrier and cap         sub-nm barrier, thin cap inside the modeled gaps
@@ -346,7 +348,7 @@ MACHINES TO BUILD
  9 Grinder              seed wafer bulk
 10 Polisher             seed, isolation, gate uncover, contacts, every copper level
 11 Wet bench            pre-epi clean and strips
-12 Epitaxy reactor      550 C silicon, 500 C SiGe, load lock, 500 C SiGe release
+12 Epitaxy reactor      550 C silicon, 500 C SiGe, 21 nm source and drain, load lock
 13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
 14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
 15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper

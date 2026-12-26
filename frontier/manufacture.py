@@ -22,6 +22,10 @@ SHEET_NM = 5.0
 GAP_NM = 10.0
 EOT_NM = 0.9
 GATE_NM = 14.0
+CPP_NM = 45.0
+SPACER_NM = 5.0
+NMOS_SD_WIDTH_NM = 22.0
+PMOS_SD_WIDTH_NM = 34.66
 FIELD_X_MM = 26.0
 FIELD_Y_MM = 33.0
 SCAN_SPEED_M_S = 0.46
@@ -321,13 +325,28 @@ def souders_brown_k_m_s(spacing_m: float = TRAY_SPACING_MM / 1000.0) -> float:
     return -0.171 * spacing_m**2 + 0.27 * spacing_m - 0.047
 
 
+def source_drain_plan() -> dict:
+    """Source and drain length from the contacted pitch.
+
+    The pitch is 45 nm, the gate is 14 nm, and each spacer is 5 nm.
+    The length left for one source or drain is the remainder.
+    The current model uses 200 ohm-um for NMOS and 250 ohm-um for PMOS.
+    Those resistances set the doping. They do not set a raised thickness.
+    """
+    length_nm = CPP_NM - GATE_NM - 2.0 * SPACER_NM
+    return {
+        "length_nm": length_nm,
+        "nmos_width_nm": NMOS_SD_WIDTH_NM,
+        "pmos_width_nm": PMOS_SD_WIDTH_NM,
+    }
+
+
 def epitaxy_plan() -> dict:
     """Stack growth time from published rates.
 
     Silicon uses the silane rate at 550 C. SiGe uses the lower end of the
     published rate above 5 nm/min, so the SiGe time is an upper bound.
-    Source and drain thickness is not a fixed number here, so that time
-    stays with the thickness the later process chooses.
+    Source and drain length is closed separately from the contacted pitch.
     """
     silicon_min = STACK_SI_NM / SI_EPI_NM_MIN
     sige_min = STACK_SIGE_NM / SIGE_EPI_NM_MIN
@@ -593,7 +612,16 @@ def build_text() -> str:
     w(f"  SiGe time at 5 nm/min          {epi['sige_min_max']:.0f} min upper bound, 500 C")
     w("  The silicon rate is the published silane rate at 550 C, approximately 0.5 nm/min.")
     w("  The SiGe rate is the published nanosheet rate above 5 nm/min at or below 500 C.")
-    w("  Source and drain thickness is not fixed here, so that growth time stays with the chosen thickness.")
+    sd = source_drain_plan()
+    w("")
+    w("Source and drain")
+    w(f"  length from the 45 nm pitch     {sd['length_nm']:.0f} nm")
+    w(f"  NMOS width                      {sd['nmos_width_nm']:.0f} nm")
+    w(f"  PMOS width                      {sd['pmos_width_nm']:.2f} nm")
+    w("  Length is the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers.")
+    w("  The current model sets 200 ohm-um on NMOS and 250 ohm-um on PMOS.")
+    w("  Those resistances set the doping. The epitaxy fills the 21 nm length.")
+    w("  The published blanket rates are not a lateral fill rate, so the fill time stays with the tool.")
     w("")
     w("Machines added for the raw-material start")
     w("  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor")

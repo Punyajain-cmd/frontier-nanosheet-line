@@ -29,6 +29,7 @@ Closed since the last package
   Distillation: relative volatility 2.44, 37 stages at reflux 1.24, 11100 mm shell.
   Flood diameter 19.2 mm. Trichlorosilane fed at 25 percent Siemens yield: 152.5 kg.
   Stack epitaxy: 30 min of silicon at 0.5 nm/min, SiGe under 4 min.
+  Source and drain: 21 nm long. NMOS width 22 nm. PMOS width 34.66 nm.
   L/lambda is 1.47 at 14 nm. L/lambda = 1.50 at 14.25 nm, where DIBL is 24.7 mV/V.
   Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur
   is swept in FINISH.txt. Overlay has to fit in the space that remains.
@@ -576,15 +577,17 @@ GATE
     Machine: resist track and EUV scanner.
 
 21. Grow in-situ doped n-type silicon on the sheet ends.
-    This is the 200 ohm-um source plus drain. The doping is set to hit that
-    resistance. The resistance is an input of the current model.
+    The source or drain is 21 nm long: 45 nm pitch minus the 14 nm gate
+    minus two 5 nm spacers. Width is 22 nm. This is the 200 ohm-um
+    source plus drain. The doping is set to hit that resistance.
     Machine: epitaxy reactor.
 
 22. Open the PMOS regions.
     Machine: resist track and EUV scanner.
 
 23. Grow in-situ doped p-type SiGe on the PMOS sheet ends.
-    This is the 250 ohm-um PMOS resistance.
+    Length is the same 21 nm. Width is 34.66 nm. This is the 250 ohm-um
+    PMOS resistance.
     Machine: epitaxy reactor.
 
 24. Fill with oxide.
@@ -713,8 +716,8 @@ NMOS gate interface     low work-function metal, 270 mV logic
 PMOS gate interface     higher work-function metal
 SRAM dipole             SRAM devices only, 334 mV
 Gate fill               tungsten
-NMOS source and drain   phosphorus-doped silicon, 200 ohm-um
-PMOS source and drain   boron-doped SiGe, 250 ohm-um
+NMOS source and drain   phosphorus-doped silicon, 21 nm by 22 nm, 200 ohm-um
+PMOS source and drain   boron-doped SiGe, 21 nm by 34.66 nm, 250 ohm-um
 Contact                 titanium liner, tungsten fill
 Dielectric              permittivity 2.7 around the copper
 Barrier and cap         sub-nm barrier, thin cap inside the modeled gaps
@@ -765,7 +768,7 @@ MACHINES TO BUILD
  9 Grinder              seed wafer bulk
 10 Polisher             seed, isolation, gate uncover, contacts, every copper level
 11 Wet bench            pre-epi clean and strips
-12 Epitaxy reactor      550 C silicon, 500 C SiGe, load lock, 500 C SiGe release
+12 Epitaxy reactor      550 C silicon, 500 C SiGe, 21 nm source and drain, load lock
 13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
 14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
 15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper
@@ -963,7 +966,15 @@ Stack epitaxy
   SiGe time at 5 nm/min          4 min upper bound, 500 C
   The silicon rate is the published silane rate at 550 C, approximately 0.5 nm/min.
   The SiGe rate is the published nanosheet rate above 5 nm/min at or below 500 C.
-  Source and drain thickness is not fixed here, so that growth time stays with the chosen thickness.
+
+Source and drain
+  length from the 45 nm pitch     21 nm
+  NMOS width                      22 nm
+  PMOS width                      34.66 nm
+  Length is the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers.
+  The current model sets 200 ohm-um on NMOS and 250 ohm-um on PMOS.
+  Those resistances set the doping. The epitaxy fills the 21 nm length.
+  The published blanket rates are not a lateral fill rate, so the fill time stays with the tool.
 
 Machines added for the raw-material start
   submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor

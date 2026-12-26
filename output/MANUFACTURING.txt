@@ -121,7 +121,15 @@ Stack epitaxy
   SiGe time at 5 nm/min          4 min upper bound, 500 C
   The silicon rate is the published silane rate at 550 C, approximately 0.5 nm/min.
   The SiGe rate is the published nanosheet rate above 5 nm/min at or below 500 C.
-  Source and drain thickness is not fixed here, so that growth time stays with the chosen thickness.
+
+Source and drain
+  length from the 45 nm pitch     21 nm
+  NMOS width                      22 nm
+  PMOS width                      34.66 nm
+  Length is the 45 nm pitch minus the 14 nm gate minus two 5 nm spacers.
+  The current model sets 200 ohm-um on NMOS and 250 ohm-um on PMOS.
+  Those resistances set the doping. The epitaxy fills the 21 nm length.
+  The published blanket rates are not a lateral fill rate, so the fill time stays with the tool.
 
 Machines added for the raw-material start
   submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor

@@ -30,4 +30,4 @@ STEP files are rebuilt with FreeCAD:
 
 Electrostatics, virtual-source current, SRAM margins, scalar imaging, photon shot noise, scanner power, the hydrogen column, vacuum and outgassing, etendue, collector geometry, chlorosilane distillation, heat treatments, and machine sizes.
 
-The 5 percent in-band conversion is an input. The droplet and the drive-laser pulse are outside the optical design.
+The 5 percent in-band conversion is an input. The hydrogen attenuation, 0.0078 /m at 5 Pa, is an input. Distillation is 37 stages in an 11100 mm shell, with a 19.2 mm flood diameter. Stack silicon takes 30 min. The droplet and the drive-laser pulse are outside the optical design.
