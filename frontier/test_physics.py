@@ -9,8 +9,17 @@ from frontier.design import METAL_HALF_PITCH, VDD, build_nmos, size_p_over_n
 from frontier.electrostatics import integrity, scale_length
 from frontier.blur import sweep
 from frontier.source import collected_fraction, collector_absorbed_power, rim_radius_m
-from frontier.utilities import coolant_flow_kg_s, pump_speed_m3_s, vessel_volume_m3
+from frontier.manufacture import distillation_plan, relative_volatility
+from frontier.utilities import (
+    coolant_flow_kg_s,
+    outgas_throughput_pa_m3_s,
+    pump_speed_m3_s,
+    pump_speed_to_hold_m3_s,
+    vessel_inner_area_m2,
+    vessel_volume_m3,
+)
 from frontier.machine import (
+    hydrogen_transmission,
     plasma_radius,
     pressure_for_transmission,
     pupil_etendue,
@@ -142,6 +151,12 @@ def test_machine_column() -> None:
     assert 1e-6 < g < 5e-6
     speed = scan_speed(3.5, 26e-3, 300.0)
     assert 0.2 < speed < 1.0
+    # Published hydrogen anchor: 0.0078 /m at 5 Pa, about 4% loss over 5 m.
+    t_h2 = hydrogen_transmission(5.0, 5.0)
+    assert 0.95 < t_h2 < 0.97
+    # Atmosphere stays opaque on the air anchor. Hydrogen at 5 Pa does not.
+    assert transmission(5.0, 101325.0) < 1e-10
+    assert t_h2 > 0.95
 
 
 def test_source_and_edge() -> None:
@@ -156,6 +171,13 @@ def test_source_and_edge() -> None:
     assert 0.8 < vessel_volume_m3() < 1.0
     assert pump_speed_m3_s(11.3, 600) > pump_speed_m3_s(11.3, 1800)
     assert 0.2 < coolant_flow_kg_s(117.0) * 60 < 0.5
+    assert 5.0 < vessel_inner_area_m2() < 7.0
+    assert pump_speed_to_hold_m3_s(5.0) < 0.001
+    assert outgas_throughput_pa_m3_s() > 0
+    distill = distillation_plan()
+    assert 2.2 < relative_volatility() < 2.7
+    assert 14.0 < distill["stages_min"] < 17.0
+    assert distill["height_mm"] >= 4500.0
 
 
 if __name__ == "__main__":

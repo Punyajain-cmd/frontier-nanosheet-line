@@ -18,6 +18,9 @@ from frontier.design import VDD, build_nmos
 from frontier.euv import exposure_power
 from frontier.machine import (
     ETENDUE_HVM_M2_SR,
+    H2_REFERENCE_PRESSURE_PA,
+    hydrogen_pressure_for_transmission,
+    hydrogen_transmission,
     plasma_radius,
     pressure_for_transmission,
     pupil_etendue,
@@ -25,7 +28,9 @@ from frontier.machine import (
     scan_speed,
     slit_area_for_etendue,
     transmission,
+    with_hydrogen_column,
 )
+from frontier.manufacture import fields_on_wafer
 from frontier.sense import latch
 from frontier.sram import bitline, high_density_cell
 
@@ -41,8 +46,11 @@ COLLECTOR_HALF_ANGLE = math.radians(60.0)
 
 
 def scenario_power() -> dict:
-    """Same expose scenario as the photon budget: 150 wafers/hour, 30% duty."""
-    return exposure_power(
+    """Same expose scenario as the photon budget: 150 wafers/hour, 30% duty.
+
+    Intermediate-focus power includes the hydrogen column, so the wafer dose holds.
+    """
+    power = exposure_power(
         dose_j_per_m2=DOSE,
         field_area=CROSS_SCAN_M * FIELD_SCAN_M,
         fields_per_wafer=100,
@@ -53,6 +61,7 @@ def scenario_power() -> dict:
         pellicle_two_pass=1.0,  # the line has no pellicle
         duty_cycle=0.30,
     )
+    return with_hydrogen_column(power, PATH_M, H2_REFERENCE_PRESSURE_PA)
 
 
 def time_ledger() -> dict:
@@ -91,12 +100,26 @@ def build_text() -> str:
     w = lines.append
     w("Scanner column, etendue, and stage")
     w("")
+    t_h2 = hydrogen_transmission(PATH_M, H2_REFERENCE_PRESSURE_PA)
+    p_h2 = hydrogen_pressure_for_transmission(PATH_M, 0.99)
     w("Vacuum, from the 10 mbar / 2 m / 30% loss anchor")
     w(f"  transmission, 1 atm, {PATH_M:.0f} m          {transmission(PATH_M, 101325.0):.2e}")
     w(f"  transmission, 10 mbar, 2 m        {transmission(2.0, 1000.0):.2f}    (the anchor)")
     w(f"  air pressure for 99% over {PATH_M:.0f} m   {p_air:.1f} Pa")
     w("  At atmospheric pressure the column is opaque. A few tens of pascals of air")
     w("  leave the light intact. The optical path is a vacuum system for that reason.")
+    w("")
+    w("Hydrogen column, the operating gas")
+    w(f"  published attenuation          0.0078 /m at {H2_REFERENCE_PRESSURE_PA:.0f} Pa")
+    w(f"  transmission, {H2_REFERENCE_PRESSURE_PA:.0f} Pa, {PATH_M:.0f} m     {t_h2:.3f}")
+    w(f"  hydrogen for 99% over {PATH_M:.0f} m    {p_h2:.2f} Pa")
+    w(f"  mirrors alone, intermediate focus     {power['mirror_intermediate_focus_power']:.1f} W")
+    w(f"  after the hydrogen column             {power['intermediate_focus_power']:.1f} W")
+    w("  Scanners hold 1 to 10 Pa of hydrogen so the mirrors stay clean.")
+    w("  5 Pa is the pressure of the published coefficient. The source power")
+    w("  above is raised by 1 / transmission so the wafer dose stays 30 mJ/cm^2.")
+    w("  The air curve and the hydrogen coefficient are separate published anchors.")
+    w("  They are not one cross-section set, so they are not drawn on one axis.")
     w("")
     w("Etendue the scanner can accept")
     w(f"  published HVM band             {g_lo*1e6:.1f} to {g_hi*1e6:.1f} mm^2 sr")
@@ -123,6 +146,15 @@ def build_text() -> str:
     w(f"  sense latch, minimum      {times['sense']*1e12:.2f} ps")
     w(f"  1 mm wire, Elmore         {times['wire_1mm']*1e9:.1f} ns")
     w(f"  one field, this dose      {field_time*1e3:.0f} ms")
+    fields = fields_on_wafer()
+    expose_s = fields * field_time
+    duty_s = expose_s / 0.30
+    slot_s = 3600.0 / 150.0
+    w(f"  {fields} fields on the 150 mm wafer   {expose_s:.2f} s of exposure")
+    w(f"  at 30 percent expose duty        {duty_s:.2f} s")
+    w(f"  150 wafers/hour allows           {slot_s:.0f} s per wafer")
+    w("  The source is sized for 100 fields, the high-volume case.")
+    w("  The 150 mm wafer holds 10 fields, and that wafer fits inside the slot.")
     w("  The gate is picoseconds. The wire is nanoseconds. The exposure of one")
     w("  field is a tenth of a second. Those are the same stack of times, measured")
     w("  in the same unit, which is the quantity the chip and the scanner both move.")

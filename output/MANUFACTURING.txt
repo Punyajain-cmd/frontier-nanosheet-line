@@ -94,15 +94,29 @@ Polish
   Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.
   Later polishes stop inside the 45 nm focus budget.
 
+Distillation, trichlorosilane from silicon tetrachloride
+  Antoine boiling point, TCS     31.7 C
+  Antoine boiling point, SiCl4   57.1 C
+  relative volatility at 304.8 K   2.44
+  Fenske stages at 99.9 percent     15.5, so 16 stages
+  shell height at 300 mm trays     4800 mm
+  stoichiometric TCS for the charge 38.1 kg
+  Relative volatility is the ratio of the two Antoine vapor pressures.
+  Fenske is the minimum stage count at total reflux. Finite reflux needs more stages.
+  The stoichiometric mass assumes complete conversion of that TCS to silicon.
+  Column diameter is not set here: the vapor load needs a measured conversion.
+
 Machines added for the raw-material start
   submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor
   The earlier chip machines stay. The line is 26 machines, including the actinic inspector.
 
 Scanner envelope
   optical path                   5 m, folded inside the vacuum vessel
-  column pressure                11.3 Pa of air, or lower
+  hydrogen column                5.0 Pa over 5 m
+  air comparison                 11.3 Pa of air for 99 percent over 5 m
   wafer stage speed              0.46 m/s
-  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  The source delivers 259 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  Mirrors alone need 249 W. The hydrogen column takes 3.8 percent, so the flange sees 259 W.
   The collector is an ellipsoid. One focus is the plasma, the other is that flange.
   Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.
   The actinic mask inspector is machine 26.

@@ -7,13 +7,25 @@ Vacuum, from the 10 mbar / 2 m / 30% loss anchor
   At atmospheric pressure the column is opaque. A few tens of pascals of air
   leave the light intact. The optical path is a vacuum system for that reason.
 
+Hydrogen column, the operating gas
+  published attenuation          0.0078 /m at 5 Pa
+  transmission, 5 Pa, 5 m     0.962
+  hydrogen for 99% over 5 m    1.29 Pa
+  mirrors alone, intermediate focus     248.7 W
+  after the hydrogen column             258.6 W
+  Scanners hold 1 to 10 Pa of hydrogen so the mirrors stay clean.
+  5 Pa is the pressure of the published coefficient. The source power
+  above is raised by 1 / transmission so the wafer dose stays 30 mJ/cm^2.
+  The air curve and the hydrogen coefficient are separate published anchors.
+  They are not one cross-section set, so they are not drawn on one axis.
+
 Etendue the scanner can accept
   published HVM band             1.0 to 3.3 mm^2 sr
   slit area at 3.3 mm^2 sr, NA 0.33    9.65 mm^2
   so a 26 mm slit is              0.37 mm wide in the scan direction
   plasma radius, 60 deg collector, at the wide end of the band    0.67 mm
   plasma radius at the narrow end of the band                     0.37 mm
-  radiance of 249 W in 3.3 mm^2 sr          75.4 W/mm^2/sr
+  radiance of 259 W in 3.3 mm^2 sr          78.4 W/mm^2/sr
   The plasma is a sub-millimeter source. A larger plasma throws light
   outside the etendue, and that light never reaches the wafer.
   Raising NA from 0.33 to 0.55 multiplies etendue by 2.78 at fixed slit area.
@@ -32,6 +44,11 @@ Time, from the transistor up to one exposed field
   sense latch, minimum      0.72 ps
   1 mm wire, Elmore         29.5 ns
   one field, this dose      72 ms
+  10 fields on the 150 mm wafer   0.72 s of exposure
+  at 30 percent expose duty        2.40 s
+  150 wafers/hour allows           24 s per wafer
+  The source is sized for 100 fields, the high-volume case.
+  The 150 mm wafer holds 10 fields, and that wafer fits inside the slot.
   The gate is picoseconds. The wire is nanoseconds. The exposure of one
   field is a tenth of a second. Those are the same stack of times, measured
   in the same unit, which is the quantity the chip and the scanner both move.

@@ -99,7 +99,7 @@ export default function ManufacturingLine() {
         Twenty-seven STEP files in output/cad: twenty-six machines, plus the
         collector assembly. Each named body is a separate solid. Tubes are
         hollow. The collector is an ellipsoid with a cooling jacket.
-        Intermediate focus is 249 W, 13.5 nm, at most 3.3 mm squared steradian.
+        Intermediate focus is 259 W after the hydrogen column, 13.5 nm, at most 3.3 mm squared steradian.
       </Text>
       <Table
         striped
@@ -107,7 +107,7 @@ export default function ManufacturingLine() {
         rows={[
           ["arc_furnace.step", "Quartz and carbon to metallurgical silicon"],
           ["tcs_reactor.step", "Trichlorosilane synthesis at 300 C"],
-          ["distillation_column.step", "Purify the chlorosilanes"],
+          ["distillation_column.step", "Purify the chlorosilanes, 4800 mm shell"],
           ["siemens_reactor.step", "Polysilicon rods at 1100 C"],
           ["crystal_puller.step", "150 mm crystal, 450 mm crucible"],
           ["wire_saw.step", "Wafers from the boule"],

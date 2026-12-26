@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 import FreeCAD
 import Part
 
-from frontier.manufacture import WAFER_DIAMETER_MM, crystal_plan, siemens_plan
+from frontier.manufacture import WAFER_DIAMETER_MM, crystal_plan, distillation_plan, siemens_plan
 from frontier.source import ellipsoid, rim_radius_m
 
 OUT = ROOT / "output" / "cad"
@@ -105,6 +105,7 @@ def machines():
     crystal = crystal_plan()
     siemens = siemens_plan(crystal["charge_kg"])
     leg = siemens["length_m"] * 1000.0 / 2.0
+    column_h = distillation_plan()["height_mm"]
     crucible_r = crystal["crucible_mm"] / 2.0
     return {
         "arc_furnace": [
@@ -122,10 +123,10 @@ def machines():
             cyl("gas_outlet", 0, 0, 900, 40, 80),
         ],
         "distillation_column": [
-            tube("column", 0, 0, 0, 80, 70, 2400),
+            tube("column", 0, 0, 0, 80, 70, column_h),
             cyl("reboiler", 0, 0, -300, 120, 300),
-            cyl("condenser", 0, 0, 2400, 100, 250),
-            box("feed", 80, -20, 800, 160, 40, 40),
+            cyl("condenser", 0, 0, column_h, 100, 250),
+            box("feed", 80, -20, column_h / 2.0, 160, 40, 40),
         ],
         "siemens_reactor": [
             tube("bell", 0, 0, 0, 220, 200, leg + 250),

@@ -5,7 +5,7 @@ IIT Madras
 
 ## Abstract
 
-This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 249 W at intermediate focus, a stage speed of 0.46 m/s, and a column at or below 11.3 Pa of air. The line starts at quartz and ends at a probed die, on 26 machines. Every number below is either computed in this project or named as an input.
+This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus, a stage speed of 0.46 m/s, and a hydrogen column at 5 Pa. The line starts at quartz and ends at a probed die, on 26 machines. Every number below is either computed in this project or named as an input.
 
 ## 1. What is being scored
 
@@ -15,7 +15,7 @@ A published multilayer scaling argument motivated the time scoreboard. Productio
 
 ## 2. Transistor
 
-A wide nanosheet is treated as a symmetric double-gate MOSFET. The scale length comes from the first eigenvalue of the silicon and oxide stack. At 5 nm silicon and 0.90 nm electrical oxide the scale length is 9.50 nm, so L/lambda = 1.47. Sidewall wrap is omitted, which makes short-channel control slightly pessimistic. The perimeter used for current still includes the sidewalls.
+A wide nanosheet is treated as a symmetric double-gate MOSFET. The scale length comes from the first eigenvalue of the silicon and oxide stack. At 5 nm silicon and 0.90 nm electrical oxide the scale length is 9.50 nm, so L/lambda = 1.47. L/lambda reaches 1.50 at 14.25 nm, where DIBL is 24.7 mV/V against 25.7 mV/V at 14 nm. The 14 nm gate stays, because the electrostatics are the check. Sidewall wrap is omitted, which makes short-channel control slightly pessimistic. The perimeter used for current still includes the sidewalls.
 
 Current is the virtual-source model. Threshold is set by the off-current target, not by a channel implant. Logic off-current is 10 nA/um. SRAM off-current is 1 nA/um.
 
@@ -59,13 +59,13 @@ No resist-blur sigma was invented. The table is the budget.
 
 ## 5. Scanner, vacuum, and collector
 
-Dose is 30 mJ/cm2. The field is 26 mm by 33 mm. The path has 11 multilayer reflections at 0.68 each, and no pellicle. Transmission is 0.0144. Wafer power during exposure is 1.07 W. Intermediate-focus power is 249 W. Photon rate is 1.69e19 per second. At a published 5 percent in-band conversion, the drive laser is 5.0 kW. That 5 percent is an input.
+Dose is 30 mJ/cm2. The field is 26 mm by 33 mm. The path has 11 multilayer reflections at 0.68 each, and no pellicle. Mirror transmission is 0.0144. Wafer power during exposure is 1.07 W. Mirrors alone need 249 W at intermediate focus. Hydrogen at 5 Pa over 5 m transmits 0.962, so the flange must deliver 259 W and the photon rate is 1.76e19 per second. At a published 5 percent in-band conversion, the drive laser is 5.2 kW. That 5 percent is an input. The hydrogen attenuation, 0.0078 /m at 5 Pa, is also an input.
 
-Air absorption is scaled from one published anchor: 30 percent of 13.5 nm light lost over 2 m at 10 mbar. Five metres of air then needs 11.3 Pa for 99 percent transmission. The STEP vessel has inner volume 0.885 m3. Ideal pump-down from atmosphere, with no outgassing, needs 13.4 L/s for 10 minutes or 4.5 L/s for 30 minutes.
+Air absorption is scaled from one published anchor: 30 percent of 13.5 nm light lost over 2 m at 10 mbar. Five metres of air then needs 11.3 Pa for 99 percent transmission. The operating gas is hydrogen, held at 5 Pa. The air anchor and the hydrogen coefficient are separate published inputs. The STEP vessel has inner volume 0.885 m3 and inner wall area 5.88 m2. Ideal pump-down from atmosphere to 5 Pa needs 14.6 L/s for 10 minutes or 4.9 L/s for 30 minutes. Unbaked stainless steel outgasses at 3e-10 mbar L/s/cm2 after 10 h. The empty shell then needs 0.0004 L/s to hold 5 Pa, far below the pump-down speed.
 
-Etendue accepted by the scanner is at most 3.3 mm2.sr. A 60 degree collector and that etendue fix the plasma radius at 0.67 mm. The collector is an ellipsoid: focus separation 500 mm, vertex standoff 120 mm, rim radius 130.3 mm. It reflects 0.68 of the in-band light, so it must reject 117 W. Water with a 5 K rise carries that heat at 0.34 L/min.
+Etendue accepted by the scanner is at most 3.3 mm2.sr. A 60 degree collector and that etendue fix the plasma radius at 0.67 mm. The collector is an ellipsoid: focus separation 500 mm, vertex standoff 120 mm, rim radius 130.3 mm. It reflects 0.68 of the in-band light, so it must reject 122 W. Water with a 5 K rise carries that heat at 0.35 L/min.
 
-Scan speed is wafer power divided by slit length and dose: 0.46 m/s. One 33 mm field takes 72 ms.
+Scan speed is wafer power divided by slit length and dose: 0.46 m/s. One 33 mm field takes 72 ms. The 150 mm wafer holds 10 fields, 0.72 s of exposure and 2.40 s at 30 percent duty, inside the 24 s slot of 150 wafers per hour. The 259 W source is sized for the 100-field case.
 
 The droplet, the nozzle, and the laser pulse are outside this optical design.
 
@@ -75,13 +75,13 @@ The wafer is 150 mm, which holds 10 fields. A 100 mm wafer holds only 2. Isolati
 
 Heat treatments do not share one furnace. The arc furnace runs near 2000 C, the Siemens rod at 1100 C, the melt at 1414 C, the oxide at 1000 C, the pre-epitaxy bake at 800 C, epitaxy at 550 C, SiGe release at 500 C, and copper at or below 400 C.
 
-Raw silicon for a 7.91 kg crystal charge is 16.9 kg quartz and 6.8 kg carbon. The crystal body is 120 mm. The Siemens rod is 1.77 m at 50 mm and takes 103 h at the laboratory rate 3.4 um/min.
+Raw silicon for a 7.91 kg crystal charge is 16.9 kg quartz and 6.8 kg carbon. The crystal body is 120 mm. The Siemens rod is 1.77 m at 50 mm and takes 103 h at the laboratory rate 3.4 um/min. Stoichiometric trichlorosilane for that charge is 38.1 kg. Antoine vapor pressures give relative volatility 2.44 at 304.8 K. Fenske needs 15.5 stages for a 99.9 percent split, so 16 stages. At 300 mm tray spacing the shell is 4800 mm. Finite reflux needs more stages. Column diameter needs a measured conversion and is not set here.
 
 Fourteen masks run on the one NA 0.55 scanner. Machine 26 inspects the mask multilayer at 13.5 nm. Each machine has an editable STEP solid. Those solids are sized bodies, not shop drawings of every valve and fastener.
 
 ## 7. Limits
 
-The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. Overlay has a budget and no measured tool number. The air model is not a hydrogen column. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
+The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay has a budget and no measured tool number. Distillation diameter needs a measured Siemens conversion. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
 
 ## References
 
@@ -92,3 +92,6 @@ The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percen
 5. M. J. M. Pelgrom, A. C. J. Duinmaijer, and A. P. G. Welbers, matching properties of MOS transistors, IEEE Journal of Solid-State Circuits, 1989.
 6. A. F. Mayadas and M. Shatzkes, electrical-resistivity model for polycrystalline films, Physical Review B, 1970.
 7. K. Fuchs, conduction electrons in thin metallic films, 1938; E. H. Sondheimer, mean free path in thin metallic films, 1952.
+8. M. van de Kerkhof, A. Yakunin, V. Kvon, et al., plasma-assisted discharges and charging in EUV-induced plasma, arXiv:2012.03027. Hydrogen attenuation 0.0078 /m at 5 Pa.
+9. V. Baglin, outgassing properties of vacuum materials for particle accelerators, arXiv:2006.07124. Unbaked stainless steel, 3e-10 mbar L/s/cm2 after 10 h.
+10. A. C. Jenkins and G. F. Chambers, vapor pressures of silicon compounds, Industrial and Engineering Chemistry, 1954. Antoine coefficients as compiled by NIST.

@@ -36,6 +36,9 @@ R2. React the metallurgical silicon with hydrogen chloride at 300 C.
     Machine: trichlorosilane reactor.
 
 R3. Distill the chlorosilanes.
+    Trichlorosilane boils near 31.7 C and silicon tetrachloride near 57.1 C
+    on the Antoine fits. Relative volatility is 2.44. Fenske needs 16 stages
+    at 99.9 percent. At 300 mm tray spacing the shell is 4800 mm.
     Machine: distillation column.
 
 R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
@@ -329,7 +332,7 @@ MACHINES TO BUILD
 
  1 Arc furnace          quartz and carbon to metallurgical silicon
  2 Trichlorosilane reactor   silicon to SiHCl3 at 300 C
- 3 Distillation column  purify the chlorosilanes
+ 3 Distillation column  purify the chlorosilanes, 16 stages, 4800 mm shell
  4 Siemens reactor      polysilicon rods at 1100 C
  5 Crystal puller       one silicon crystal, 150 mm wafer
  6 Wire saw             wafers from the boule
@@ -342,8 +345,8 @@ MACHINES TO BUILD
 13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
 14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
 15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper
-16 EUV scanner NA 0.55  13.5 nm, 249 W into at most 3.3 mm^2 sr, air at or below 11.3 Pa
-                        over a 5 m path for 99 percent transmission, stage 0.46 m/s,
+16 EUV scanner NA 0.55  13.5 nm, 259 W into at most 3.3 mm^2 sr, hydrogen at 5 Pa
+                        over a 5 m path, transmission 0.962, stage 0.46 m/s,
                         72 ms per field. Source is a module of this machine.
 17 Resist track         coat, bake, develop
 18 Metal CVD            tungsten gates and contacts
@@ -405,5 +408,5 @@ A second lithography tool for the coarse masks.
   Pads and region masks still run on the one EUV scanner.
 
 A separate droplet-generator light source.
-  The scanner includes one source module fixed by wavelength, 249 W, and
+  The scanner includes one source module fixed by wavelength, 259 W, and
   3.3 mm^2 sr. The collector geometry is in FINISH.txt.

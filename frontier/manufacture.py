@@ -27,6 +27,7 @@ FIELD_Y_MM = 33.0
 SCAN_SPEED_M_S = 0.46
 COLUMN_PATH_M = 5.0
 AIR_PRESSURE_PA = 11.3
+H2_PRESSURE_PA = 5.0
 
 # Wafer. A 100 mm wafer holds only two 26 x 33 mm fields once the corners
 # must sit inside a 3 mm edge exclusion. 150 mm is the smallest standard
@@ -79,6 +80,21 @@ SI_MOLAR_KG = 0.028085
 FURNACE_KWH_PER_KG = 12.0
 
 STEFAN = 5.670374419e-8
+
+# Antoine coefficients from NIST Chemistry WebBook, Jenkins and Chambers 1954.
+# log10(P/bar) = A - B/(T+C), T in kelvin.
+# Trichlorosilane: valid 275.3 to 304.8 K. Silicon tetrachloride: 275.4 to 330.1 K.
+TCS_ANTOINE = (4.21609, 1170.0, -27.0)
+STC_ANTOINE = (4.09777, 1200.0, -37.0)
+TCS_MOLAR_KG = 0.135452
+# Relative volatility is evaluated at 304.8 K, the top of the TCS Antoine range
+# and within 0.1 K of the computed normal boiling point.
+DISTILL_TEMP_K = 304.8
+ATMOSPHERE_BAR = 1.01325
+# ChemSep silicon case: the chlorosilane split is specified to at least 99.9 mol%.
+DISTILL_PURITY = 0.999
+# Tray spacing is a design choice for a column of this diameter, not a derived length.
+TRAY_SPACING_MM = 300.0
 
 
 def oxidation_minutes(temp_c: int, thickness_nm: float, initial_nm: float = NATIVE_OXIDE_NM) -> float:
@@ -207,6 +223,58 @@ def siemens_plan(poly_kg: float) -> dict:
         "hours": hours,
         "radiated_kw": watts / 1000.0,
         "poly_kg": poly_kg,
+    }
+
+
+def antoine_bar(coefficients: tuple[float, float, float], temp_k: float) -> float:
+    a, b, c = coefficients
+    return 10.0 ** (a - b / (temp_k + c))
+
+
+def antoine_boiling_k(coefficients: tuple[float, float, float], pressure_bar: float = ATMOSPHERE_BAR) -> float:
+    a, b, c = coefficients
+    return b / (a - math.log10(pressure_bar)) - c
+
+
+def relative_volatility(temp_k: float = DISTILL_TEMP_K) -> float:
+    """Ideal relative volatility of trichlorosilane over silicon tetrachloride.
+
+    Raoult's law: alpha = Psat_TCS / Psat_STC. The Antoine fits are the inputs.
+    """
+    return antoine_bar(TCS_ANTOINE, temp_k) / antoine_bar(STC_ANTOINE, temp_k)
+
+
+def fenske_stages(alpha: float, purity: float = DISTILL_PURITY) -> float:
+    """Minimum equilibrium stages at total reflux for a binary split.
+
+    Distillate TCS mole fraction and bottoms TCS mole fraction are `purity`
+    and `1 - purity`.
+    """
+    if alpha <= 1.0:
+        raise ValueError("relative volatility must exceed 1")
+    if not 0.5 < purity < 1.0:
+        raise ValueError("purity must lie between 0.5 and 1")
+    xd = purity
+    xb = 1.0 - purity
+    return math.log((xd / (1.0 - xd)) * ((1.0 - xb) / xb)) / math.log(alpha)
+
+
+def distillation_plan() -> dict:
+    alpha = relative_volatility()
+    stages = fenske_stages(alpha)
+    stage_count = math.ceil(stages - 1e-12)
+    height_mm = stage_count * TRAY_SPACING_MM
+    # Stoichiometric trichlorosilane for the crystal charge, at complete conversion.
+    # Real Siemens conversion is lower, so this mass is a lower bound.
+    tcs_kg = crystal_plan()["charge_kg"] / SI_MOLAR_KG * TCS_MOLAR_KG
+    return {
+        "alpha": alpha,
+        "stages_min": stages,
+        "stage_count": stage_count,
+        "height_mm": height_mm,
+        "tcs_kg": tcs_kg,
+        "tb_tcs_c": antoine_boiling_k(TCS_ANTOINE) - 273.15,
+        "tb_stc_c": antoine_boiling_k(STC_ANTOINE) - 273.15,
     }
 
 
@@ -376,15 +444,30 @@ def build_text() -> str:
     w("  Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.")
     w("  Later polishes stop inside the 45 nm focus budget.")
     w("")
+    distill = distillation_plan()
+    w("Distillation, trichlorosilane from silicon tetrachloride")
+    w(f"  Antoine boiling point, TCS     {distill['tb_tcs_c']:.1f} C")
+    w(f"  Antoine boiling point, SiCl4   {distill['tb_stc_c']:.1f} C")
+    w(f"  relative volatility at {DISTILL_TEMP_K:.1f} K   {distill['alpha']:.2f}")
+    w(f"  Fenske stages at {DISTILL_PURITY*100:.1f} percent     {distill['stages_min']:.1f}, so {distill['stage_count']} stages")
+    w(f"  shell height at {TRAY_SPACING_MM:.0f} mm trays     {distill['height_mm']:.0f} mm")
+    w(f"  stoichiometric TCS for the charge {distill['tcs_kg']:.1f} kg")
+    w("  Relative volatility is the ratio of the two Antoine vapor pressures.")
+    w("  Fenske is the minimum stage count at total reflux. Finite reflux needs more stages.")
+    w("  The stoichiometric mass assumes complete conversion of that TCS to silicon.")
+    w("  Column diameter is not set here: the vapor load needs a measured conversion.")
+    w("")
     w("Machines added for the raw-material start")
     w("  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor")
     w("  The earlier chip machines stay. The line is 26 machines, including the actinic inspector.")
     w("")
     w("Scanner envelope")
     w(f"  optical path                   {COLUMN_PATH_M:.0f} m, folded inside the vacuum vessel")
-    w(f"  column pressure                {AIR_PRESSURE_PA:.1f} Pa of air, or lower")
+    w(f"  hydrogen column                {H2_PRESSURE_PA:.1f} Pa over {COLUMN_PATH_M:.0f} m")
+    w(f"  air comparison                 {AIR_PRESSURE_PA:.1f} Pa of air for 99 percent over {COLUMN_PATH_M:.0f} m")
     w(f"  wafer stage speed              {SCAN_SPEED_M_S:.2f} m/s")
-    w("  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.")
+    w("  The source delivers 259 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.")
+    w("  Mirrors alone need 249 W. The hydrogen column takes 3.8 percent, so the flange sees 259 W.")
     w("  The collector is an ellipsoid. One focus is the plasma, the other is that flange.")
     w("  Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.")
     w("  The actinic mask inspector is machine 26.")

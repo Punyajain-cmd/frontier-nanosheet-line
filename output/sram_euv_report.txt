@@ -66,6 +66,8 @@ Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
   mirrors in the path   11    (6 projection + 4 illuminator + the mask)
   transmission          0.0144    (0.68 per mirror, no pellicle)
   power at the wafer    1.07 W
-  power the source must deliver before those mirrors    249 W
-  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  mirrors alone, before the hydrogen column            249 W
+  hydrogen transmission, 5 Pa, 5 m                     0.962
+  power the source must deliver before those mirrors    259 W
+  At 5 percent in-band conversion the drive laser is 5.2 kW. The collector
   geometry and the heat it rejects are in FINISH.txt.

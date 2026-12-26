@@ -49,11 +49,14 @@ def tcs_reactor() -> StepAssembly:
 
 
 def distillation() -> StepAssembly:
+    from frontier.manufacture import distillation_plan
+
+    height = distillation_plan()["height_mm"]
     m = StepAssembly("distillation_column")
-    m.tube("column", (0, 0, 0), 80, 70, 2400)
+    m.tube("column", (0, 0, 0), 80, 70, height)
     m.cylinder("reboiler", (0, 0, -300), 120, 300)
-    m.cylinder("condenser", (0, 0, 2400), 100, 250)
-    m.box("feed", (80, -20, 800), (160, 40, 40))
+    m.cylinder("condenser", (0, 0, height), 100, 250)
+    m.box("feed", (80, -20, height / 2.0), (160, 40, 40))
     return m
 
 

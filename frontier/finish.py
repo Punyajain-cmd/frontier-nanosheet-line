@@ -13,7 +13,13 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from frontier.close import IN_BAND_EFFICIENCY
 from frontier.euv import drive_laser_power, photon_rate
-from frontier.machine import plasma_radius, pressure_for_transmission
+from frontier.machine import (
+    H2_REFERENCE_PRESSURE_PA,
+    hydrogen_pressure_for_transmission,
+    hydrogen_transmission,
+    plasma_radius,
+    pressure_for_transmission,
+)
 from frontier.blur import sweep
 from frontier.machine_report import scenario_power
 from frontier.source import (
@@ -29,7 +35,10 @@ from frontier.source import (
 from frontier.utilities import (
     COOLANT_RISE_K,
     coolant_flow_kg_s,
+    outgas_throughput_pa_m3_s,
     pump_speed_m3_s,
+    pump_speed_to_hold_m3_s,
+    vessel_inner_area_m2,
     vessel_volume_m3,
 )
 
@@ -71,10 +80,17 @@ def build_text() -> str:
         "",
         "Scanner vacuum, from the STEP vessel",
         f"  inner volume                     {vessel_volume_m3():.3f} m^3",
+        f"  inner wall area                  {vessel_inner_area_m2():.2f} m^2",
+        f"  hydrogen operating pressure      {H2_REFERENCE_PRESSURE_PA:.1f} Pa",
+        f"  hydrogen transmission, 5 m       {hydrogen_transmission(5.0, H2_REFERENCE_PRESSURE_PA):.3f}",
+        f"  hydrogen for 99 percent          {hydrogen_pressure_for_transmission(5.0, 0.99):.2f} Pa",
         f"  air pressure for 99 percent      {pressure_for_transmission(5.0, 0.99):.1f} Pa",
-        f"  ideal pump, 10 min               {pump_speed_m3_s(pressure_for_transmission(5.0, 0.99), 600)*1000:.1f} L/s",
-        f"  ideal pump, 30 min               {pump_speed_m3_s(pressure_for_transmission(5.0, 0.99), 1800)*1000:.1f} L/s",
-        "  Outgassing is extra. These speeds are lower bounds.",
+        f"  ideal pump to 5 Pa, 10 min       {pump_speed_m3_s(H2_REFERENCE_PRESSURE_PA, 600)*1000:.1f} L/s",
+        f"  ideal pump to 5 Pa, 30 min       {pump_speed_m3_s(H2_REFERENCE_PRESSURE_PA, 1800)*1000:.1f} L/s",
+        f"  outgassing, empty shell, 10 h    {outgas_throughput_pa_m3_s():.2e} Pa m^3/s",
+        f"  speed to hold 5 Pa against that  {pump_speed_to_hold_m3_s(H2_REFERENCE_PRESSURE_PA)*1000:.4f} L/s",
+        "  The hold speed is far below the pump-down speed, so pump-down sets the pump.",
+        "  Internals add area. The outgassing load above is the empty shell.",
         "",
         "Edge budget, NA 0.55, with Gaussian resist blur",
         "  sigma (nm)   NILS    1-sigma edge (nm)   space left (nm)",

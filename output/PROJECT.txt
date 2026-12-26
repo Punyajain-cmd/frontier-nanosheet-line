@@ -13,16 +13,21 @@ Closing numbers
   SRAM threshold              334 mV
   fanout-of-4                 1.90 ps
   metal half-pitch            11 nm, printed by NA 0.55, contrast 0.78
-  scanner                     249 W at intermediate focus, 0.46 m/s, 72 ms per field
-  column                      11.3 Pa of air for 99 percent transmission over 5 m
+  scanner                     259 W at intermediate focus, 0.46 m/s, 72 ms per field
+  column                      5 Pa hydrogen over 5 m, transmission 0.962
   wafer                       150 mm, 10 fields
   oxide                       25 nm, 1000 C, 65 min
   hafnium oxide               31 cycles at 300 C, anneal 550 C, 0.90 nm electrical
 
 Closed since the last package
-  No pellicle. Intermediate-focus power is 249 W. Drive laser at 5 percent is 5.0 kW.
+  No pellicle. Mirrors alone need 249 W. Hydrogen at 5 Pa over 5 m transmits 0.962,
+  so intermediate focus is 259 W and the drive laser at 5 percent is 5.2 kW.
   The collector is an ellipsoid: rim radius 130 mm, plasma radius 0.67 mm.
-  The collector absorbs about 117 W of in-band light and must reject that heat.
+  The collector absorbs about 122 W of in-band light and must reject that heat.
+  Empty-shell outgassing after 10 h needs 0.0004 L/s to hold 5 Pa.
+  Pump-down to 5 Pa needs 14.6 L/s for 10 minutes.
+  Distillation: relative volatility 2.44, 16 Fenske stages, 4800 mm shell.
+  L/lambda is 1.47 at 14 nm. L/lambda = 1.50 at 14.25 nm, where DIBL is 24.7 mV/V.
   Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur
   is swept in FINISH.txt. Overlay has to fit in the space that remains.
   Machine 26 is the actinic mask inspector.
@@ -274,8 +279,10 @@ Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
   mirrors in the path   11    (6 projection + 4 illuminator + the mask)
   transmission          0.0144    (0.68 per mirror, no pellicle)
   power at the wafer    1.07 W
-  power the source must deliver before those mirrors    249 W
-  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  mirrors alone, before the hydrogen column            249 W
+  hydrogen transmission, 5 Pa, 5 m                     0.962
+  power the source must deliver before those mirrors    259 W
+  At 5 percent in-band conversion the drive laser is 5.2 kW. The collector
   geometry and the heat it rejects are in FINISH.txt.
 
 Closing the loop: sense latch, printed edge, gate length
@@ -318,9 +325,11 @@ What the source has to emit
   photon energy                  91.8 eV
   vacuum Bragg period            6.75 nm
   power on the wafer             1.07 W
-  power into the illuminator     249 W
-  in-band photons per second     1.69e+19
-  drive laser at 5% in-band     5.0 kW
+  mirrors alone                  249 W
+  hydrogen transmission          0.962
+  power into the illuminator     259 W
+  in-band photons per second     1.76e+19
+  drive laser at 5% in-band     5.2 kW
   The 5% is a published conversion of drive-laser energy into collected in-band
   light, not a number this model derives. Collector geometry and the heat it
   must reject are in FINISH.txt. The droplet and the laser pulse are outside
@@ -335,6 +344,9 @@ Gate length, same 5 nm sheet, and why the printed edge matters
      18         61.9             13.0
   Swing only moves a few millivolts across this range. DIBL is the sensitive one:
   26 mV/V at 14 nm, 50 mV/V at 10 nm, 6.0 mV/V per nanometer.
+  L/lambda at 14 nm is 1.47. The length where L/lambda = 1.50 is 14.25 nm.
+  At that length DIBL is 24.7 mV/V, against 25.7 mV/V at 14 nm.
+  The 14 nm gate stays. The electrostatics are the check, and the rule of thumb is not.
   A 3σ dipole edge of 1.7 nm, taken as a gate-length error,
   is about 10 mV/V of DIBL. The printed edge and the transistor are the same number.
 
@@ -352,13 +364,25 @@ Vacuum, from the 10 mbar / 2 m / 30% loss anchor
   At atmospheric pressure the column is opaque. A few tens of pascals of air
   leave the light intact. The optical path is a vacuum system for that reason.
 
+Hydrogen column, the operating gas
+  published attenuation          0.0078 /m at 5 Pa
+  transmission, 5 Pa, 5 m     0.962
+  hydrogen for 99% over 5 m    1.29 Pa
+  mirrors alone, intermediate focus     248.7 W
+  after the hydrogen column             258.6 W
+  Scanners hold 1 to 10 Pa of hydrogen so the mirrors stay clean.
+  5 Pa is the pressure of the published coefficient. The source power
+  above is raised by 1 / transmission so the wafer dose stays 30 mJ/cm^2.
+  The air curve and the hydrogen coefficient are separate published anchors.
+  They are not one cross-section set, so they are not drawn on one axis.
+
 Etendue the scanner can accept
   published HVM band             1.0 to 3.3 mm^2 sr
   slit area at 3.3 mm^2 sr, NA 0.33    9.65 mm^2
   so a 26 mm slit is              0.37 mm wide in the scan direction
   plasma radius, 60 deg collector, at the wide end of the band    0.67 mm
   plasma radius at the narrow end of the band                     0.37 mm
-  radiance of 249 W in 3.3 mm^2 sr          75.4 W/mm^2/sr
+  radiance of 259 W in 3.3 mm^2 sr          78.4 W/mm^2/sr
   The plasma is a sub-millimeter source. A larger plasma throws light
   outside the etendue, and that light never reaches the wafer.
   Raising NA from 0.33 to 0.55 multiplies etendue by 2.78 at fixed slit area.
@@ -377,6 +401,11 @@ Time, from the transistor up to one exposed field
   sense latch, minimum      0.72 ps
   1 mm wire, Elmore         29.5 ns
   one field, this dose      72 ms
+  10 fields on the 150 mm wafer   0.72 s of exposure
+  at 30 percent expose duty        2.40 s
+  150 wafers/hour allows           24 s per wafer
+  The source is sized for 100 fields, the high-volume case.
+  The 150 mm wafer holds 10 fields, and that wafer fits inside the slot.
   The gate is picoseconds. The wire is nanoseconds. The exposure of one
   field is a tenth of a second. Those are the same stack of times, measured
   in the same unit, which is the quantity the chip and the scanner both move.
@@ -424,6 +453,9 @@ R2. React the metallurgical silicon with hydrogen chloride at 300 C.
     Machine: trichlorosilane reactor.
 
 R3. Distill the chlorosilanes.
+    Trichlorosilane boils near 31.7 C and silicon tetrachloride near 57.1 C
+    on the Antoine fits. Relative volatility is 2.44. Fenske needs 16 stages
+    at 99.9 percent. At 300 mm tray spacing the shell is 4800 mm.
     Machine: distillation column.
 
 R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
@@ -717,7 +749,7 @@ MACHINES TO BUILD
 
  1 Arc furnace          quartz and carbon to metallurgical silicon
  2 Trichlorosilane reactor   silicon to SiHCl3 at 300 C
- 3 Distillation column  purify the chlorosilanes
+ 3 Distillation column  purify the chlorosilanes, 16 stages, 4800 mm shell
  4 Siemens reactor      polysilicon rods at 1100 C
  5 Crystal puller       one silicon crystal, 150 mm wafer
  6 Wire saw             wafers from the boule
@@ -730,8 +762,8 @@ MACHINES TO BUILD
 13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
 14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
 15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper
-16 EUV scanner NA 0.55  13.5 nm, 249 W into at most 3.3 mm^2 sr, air at or below 11.3 Pa
-                        over a 5 m path for 99 percent transmission, stage 0.46 m/s,
+16 EUV scanner NA 0.55  13.5 nm, 259 W into at most 3.3 mm^2 sr, hydrogen at 5 Pa
+                        over a 5 m path, transmission 0.962, stage 0.46 m/s,
                         72 ms per field. Source is a module of this machine.
 17 Resist track         coat, bake, develop
 18 Metal CVD            tungsten gates and contacts
@@ -793,7 +825,7 @@ A second lithography tool for the coarse masks.
   Pads and region masks still run on the one EUV scanner.
 
 A separate droplet-generator light source.
-  The scanner includes one source module fixed by wavelength, 249 W, and
+  The scanner includes one source module fixed by wavelength, 259 W, and
   3.3 mm^2 sr. The collector geometry is in FINISH.txt.
 
 
@@ -897,15 +929,29 @@ Polish
   Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.
   Later polishes stop inside the 45 nm focus budget.
 
+Distillation, trichlorosilane from silicon tetrachloride
+  Antoine boiling point, TCS     31.7 C
+  Antoine boiling point, SiCl4   57.1 C
+  relative volatility at 304.8 K   2.44
+  Fenske stages at 99.9 percent     15.5, so 16 stages
+  shell height at 300 mm trays     4800 mm
+  stoichiometric TCS for the charge 38.1 kg
+  Relative volatility is the ratio of the two Antoine vapor pressures.
+  Fenske is the minimum stage count at total reflux. Finite reflux needs more stages.
+  The stoichiometric mass assumes complete conversion of that TCS to silicon.
+  Column diameter is not set here: the vapor load needs a measured conversion.
+
 Machines added for the raw-material start
   submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor
   The earlier chip machines stay. The line is 26 machines, including the actinic inspector.
 
 Scanner envelope
   optical path                   5 m, folded inside the vacuum vessel
-  column pressure                11.3 Pa of air, or lower
+  hydrogen column                5.0 Pa over 5 m
+  air comparison                 11.3 Pa of air for 99 percent over 5 m
   wafer stage speed              0.46 m/s
-  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  The source delivers 259 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  Mirrors alone need 249 W. The hydrogen column takes 3.8 percent, so the flange sees 259 W.
   The collector is an ellipsoid. One focus is the plasma, the other is that flange.
   Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.
   The actinic mask inspector is machine 26.
@@ -918,12 +964,12 @@ FINISH.txt
 Source optics and the remaining edge budget
 
 The line has no pellicle, so the source power is lower than the earlier pellicle budget.
-  power at intermediate focus     248.7 W
-  photons per second at that focus 1.69e+19
-  drive laser at 5 percent         5.0 kW
+  power at intermediate focus     258.6 W
+  photons per second at that focus 1.76e+19
+  drive laser at 5 percent         5.2 kW
   collector reflectivity           0.68
-  in-band power into the collector 365.7 W
-  heat the collector must reject   117.0 W
+  in-band power into the collector 380.3 W
+  heat the collector must reject   121.7 W
 
 Collector, an ellipsoid
   half-angle                       60 deg
@@ -935,14 +981,21 @@ Collector, an ellipsoid
   plasma radius that fills 3.3 mm^2 sr  0.67 mm
   One focus is the plasma. The other focus is the scanner flange.
   The droplet and the drive-laser pulse are not part of this geometry.
-  coolant for 117.0 W at a 5 K rise  0.34 L/min of water
+  coolant for 121.7 W at a 5 K rise  0.35 L/min of water
 
 Scanner vacuum, from the STEP vessel
   inner volume                     0.885 m^3
+  inner wall area                  5.88 m^2
+  hydrogen operating pressure      5.0 Pa
+  hydrogen transmission, 5 m       0.962
+  hydrogen for 99 percent          1.29 Pa
   air pressure for 99 percent      11.3 Pa
-  ideal pump, 10 min               13.4 L/s
-  ideal pump, 30 min               4.5 L/s
-  Outgassing is extra. These speeds are lower bounds.
+  ideal pump to 5 Pa, 10 min       14.6 L/s
+  ideal pump to 5 Pa, 30 min       4.9 L/s
+  outgassing, empty shell, 10 h    1.76e-06 Pa m^3/s
+  speed to hold 5 Pa against that  0.0004 L/s
+  The hold speed is far below the pump-down speed, so pump-down sets the pump.
+  Internals add area. The outgassing load above is the empty shell.
 
 Edge budget, NA 0.55, with Gaussian resist blur
   sigma (nm)   NILS    1-sigma edge (nm)   space left (nm)
@@ -1119,7 +1172,9 @@ Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
   mirrors in the path   11    (6 projection + 4 illuminator + the mask)
   transmission          0.0144    (0.68 per mirror, no pellicle)
   power at the wafer    1.07 W
-  power the source must deliver before those mirrors    249 W
-  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  mirrors alone, before the hydrogen column            249 W
+  hydrogen transmission, 5 Pa, 5 m                     0.962
+  power the source must deliver before those mirrors    259 W
+  At 5 percent in-band conversion the drive laser is 5.2 kW. The collector
   geometry and the heat it rejects are in FINISH.txt.
 

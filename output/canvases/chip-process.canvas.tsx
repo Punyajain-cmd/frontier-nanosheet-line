@@ -403,9 +403,8 @@ export default function ChipProcess() {
       <Text>
         Twenty-six machines. A vacuum pump is a part of each vacuum process
         tool. The scanner's light source is a module of
-        the scanner, specified by the numbers we already have: 13.5 nm, 249 W
-        delivered into at most 3.3 mm²·sr, column pressure low enough that 5 m
-        of air still transmits 99 percent (11.3 Pa in the air model).
+        the scanner, specified by the numbers we already have: 13.5 nm, 259 W
+        delivered into at most 3.3 mm²·sr, hydrogen at 5 Pa over the 5 m path.
       </Text>
       <Table
         stickyHeader
@@ -414,7 +413,7 @@ export default function ChipProcess() {
         rows={[
           ["Arc furnace", "Raw silicon", "Quartz and carbon to silicon, electrode zone near 2000 C", "The line starts at quartz"],
           ["Trichlorosilane reactor", "Raw silicon", "Silicon and hydrogen chloride at 300 C", "The purification feed"],
-          ["Distillation column", "Raw silicon", "Separate the chlorosilanes", "Electronic-grade feed for the rods"],
+          ["Distillation column", "Raw silicon", "16 stages, 4800 mm shell, TCS from SiCl4", "Electronic-grade feed for the rods"],
           ["Siemens reactor", "Raw silicon", "Polysilicon rods at 1100 C", "The crystal-puller charge"],
           ["Crystal puller", "Wafer", "One 150 mm silicon crystal from a melt", "The sheet must be single crystal"],
           ["Wire saw", "Wafer", "Cut the boule into wafers", "Epitaxy needs a wafer"],
@@ -526,7 +525,7 @@ export default function ChipProcess() {
           ],
           [
             "A separate light-source machine designed around a droplet generator",
-            "The scanner includes one source module fixed by wavelength, 249 W, and 3.3 mm²·sr. The collector geometry is in the source STEP file.",
+            "The scanner includes one source module fixed by wavelength, 259 W, and 3.3 mm²·sr. The collector geometry is in the source STEP file.",
           ],
         ]}
       />

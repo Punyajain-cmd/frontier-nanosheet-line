@@ -13,9 +13,11 @@ from pathlib import Path
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MPLBACKEND", "Agg")
 
+from frontier.machine import with_hydrogen_column
 from frontier.euv import (
     WAVELENGTH,
     bragg_period,
+    drive_laser_power,
     exposure_power,
     photon_energy_ev,
     photons_in,
@@ -187,6 +189,7 @@ def build_report(cell, nominal: dict, low_v: float, low_numbers: dict) -> str:
         pellicle_two_pass=1.0,
         duty_cycle=0.30,
     )
+    power = with_hydrogen_column(power)
     w("13.5 nm photons")
     w(f"  photon energy        {photon_energy_ev():.1f} eV")
     w(f"  vacuum Bragg period  {bragg_period()*1e9:.2f} nm    (Mo/Si pairs are built near this)")
@@ -199,8 +202,11 @@ def build_report(cell, nominal: dict, low_v: float, low_numbers: dict) -> str:
     w(f"  mirrors in the path   {power['bounces']}    (6 projection + 4 illuminator + the mask)")
     w(f"  transmission          {power['transmission']:.4f}    (0.68 per mirror, no pellicle)")
     w(f"  power at the wafer    {power['wafer_power']:.2f} W")
+    w(f"  mirrors alone, before the hydrogen column            {power['mirror_intermediate_focus_power']:.0f} W")
+    w(f"  hydrogen transmission, 5 Pa, 5 m                     {power['hydrogen_transmission']:.3f}")
     w(f"  power the source must deliver before those mirrors    {power['intermediate_focus_power']:.0f} W")
-    w("  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector")
+    laser_kw = drive_laser_power(power["intermediate_focus_power"], 0.05) / 1000.0
+    w(f"  At 5 percent in-band conversion the drive laser is {laser_kw:.1f} kW. The collector")
     w("  geometry and the heat it rejects are in FINISH.txt.")
     return "\n".join(lines) + "\n"
 

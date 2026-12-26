@@ -150,8 +150,10 @@ Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
   mirrors in the path   11    (6 projection + 4 illuminator + the mask)
   transmission          0.0144    (0.68 per mirror, no pellicle)
   power at the wafer    1.07 W
-  power the source must deliver before those mirrors    249 W
-  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  mirrors alone, before the hydrogen column            249 W
+  hydrogen transmission, 5 Pa, 5 m                     0.962
+  power the source must deliver before those mirrors    259 W
+  At 5 percent in-band conversion the drive laser is 5.2 kW. The collector
   geometry and the heat it rejects are in FINISH.txt.
 
 Closing the loop: sense latch, printed edge, gate length
@@ -194,9 +196,11 @@ What the source has to emit
   photon energy                  91.8 eV
   vacuum Bragg period            6.75 nm
   power on the wafer             1.07 W
-  power into the illuminator     249 W
-  in-band photons per second     1.69e+19
-  drive laser at 5% in-band     5.0 kW
+  mirrors alone                  249 W
+  hydrogen transmission          0.962
+  power into the illuminator     259 W
+  in-band photons per second     1.76e+19
+  drive laser at 5% in-band     5.2 kW
   The 5% is a published conversion of drive-laser energy into collected in-band
   light, not a number this model derives. Collector geometry and the heat it
   must reject are in FINISH.txt. The droplet and the laser pulse are outside
@@ -211,5 +215,8 @@ Gate length, same 5 nm sheet, and why the printed edge matters
      18         61.9             13.0
   Swing only moves a few millivolts across this range. DIBL is the sensitive one:
   26 mV/V at 14 nm, 50 mV/V at 10 nm, 6.0 mV/V per nanometer.
+  L/lambda at 14 nm is 1.47. The length where L/lambda = 1.50 is 14.25 nm.
+  At that length DIBL is 24.7 mV/V, against 25.7 mV/V at 14 nm.
+  The 14 nm gate stays. The electrostatics are the check, and the rule of thumb is not.
   A 3σ dipole edge of 1.7 nm, taken as a gate-length error,
   is about 10 mV/V of DIBL. The printed edge and the transistor are the same number.

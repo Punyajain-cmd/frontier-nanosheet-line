@@ -6,8 +6,8 @@ Vacuum. 13.5 nm light is absorbed by air. The anchor is a published path:
 at 10 mbar, 30% of the light is gone after 2 m (Banine, EUV lithography:
 historical perspective and road ahead, 2014). Absorption scales with
 pressure. The coefficient below is that measurement, not a cross-section
-calculation. Production tools use a few pascals of hydrogen rather than air;
-hydrogen is more transparent and is not what this coefficient describes.
+calculation. The operating column is hydrogen. The hydrogen coefficient is a separate
+published input, scaled with pressure the same way.
 
 Etendue. A scanner can accept only
     G = A_slit * pi * NA^2
@@ -35,6 +35,13 @@ MU_AT_REFERENCE = -math.log(REFERENCE_TRANSMISSION) / REFERENCE_LENGTH_M
 # Acceptance quoted for HVM scanners, mm^2 converted at the call site.
 ETENDUE_HVM_M2_SR = (1.0e-6, 3.3e-6)
 
+# van de Kerkhof et al., arXiv:2012.03027: attenuation 0.0078 /m at 5 Pa H2.
+# The same paper quotes the scanner background as 1 to 10 Pa hydrogen.
+# 5 Pa is the pressure at which that coefficient is stated.
+H2_REFERENCE_PRESSURE_PA = 5.0
+H2_ALPHA_AT_REFERENCE_PER_M = 0.0078
+COLUMN_PATH_M = 5.0
+
 
 def absorption_per_meter(pressure_pa: float) -> float:
     """Linear absorption coefficient of air at 13.5 nm, scaled from the anchor."""
@@ -58,6 +65,44 @@ def pressure_for_transmission(length_m: float, wanted: float) -> float:
         raise ValueError("transmission must lie between 0 and 1")
     mu = -math.log(wanted) / length_m
     return REFERENCE_PRESSURE_PA * mu / MU_AT_REFERENCE
+
+
+def hydrogen_alpha_per_m(pressure_pa: float) -> float:
+    """Hydrogen attenuation at 13.5 nm, scaled from the 5 Pa published coefficient."""
+    if pressure_pa < 0:
+        raise ValueError("pressure must be non-negative")
+    return H2_ALPHA_AT_REFERENCE_PER_M * (pressure_pa / H2_REFERENCE_PRESSURE_PA)
+
+
+def hydrogen_transmission(length_m: float, pressure_pa: float) -> float:
+    """Fraction of 13.5 nm light left after `length_m` of hydrogen."""
+    if length_m < 0:
+        raise ValueError("length must be non-negative")
+    return math.exp(-hydrogen_alpha_per_m(pressure_pa) * length_m)
+
+
+def hydrogen_pressure_for_transmission(length_m: float, wanted: float) -> float:
+    """Hydrogen pressure that leaves a fraction `wanted` of the light over `length_m`."""
+    if length_m <= 0:
+        raise ValueError("length must be positive")
+    if not 0 < wanted < 1:
+        raise ValueError("transmission must lie between 0 and 1")
+    mu = -math.log(wanted) / length_m
+    return H2_REFERENCE_PRESSURE_PA * mu / H2_ALPHA_AT_REFERENCE_PER_M
+
+
+def with_hydrogen_column(power: dict, length_m: float = COLUMN_PATH_M, pressure_pa: float = H2_REFERENCE_PRESSURE_PA) -> dict:
+    """Raise intermediate-focus power so the wafer dose survives the hydrogen column.
+
+    The 5 m path is the illuminator and projection path after the flange.
+    Mirror transmission is already inside `power`. Gas transmission is applied here.
+    """
+    delivered = dict(power)
+    transmission_h2 = hydrogen_transmission(length_m, pressure_pa)
+    delivered["hydrogen_transmission"] = transmission_h2
+    delivered["mirror_intermediate_focus_power"] = power["intermediate_focus_power"]
+    delivered["intermediate_focus_power"] = power["intermediate_focus_power"] / transmission_h2
+    return delivered
 
 
 def pupil_etendue(slit_area_m2: float, na: float, sigma: float = 1.0) -> float:

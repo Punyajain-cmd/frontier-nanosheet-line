@@ -28,6 +28,6 @@ STEP files are rebuilt with FreeCAD:
 
 ## What is computed
 
-Electrostatics, virtual-source current, SRAM margins, scalar imaging, photon shot noise, scanner power, vacuum, etendue, collector geometry, heat treatments, and machine sizes.
+Electrostatics, virtual-source current, SRAM margins, scalar imaging, photon shot noise, scanner power, the hydrogen column, vacuum and outgassing, etendue, collector geometry, chlorosilane distillation, heat treatments, and machine sizes.
 
 The 5 percent in-band conversion is an input. The droplet and the drive-laser pulse are outside the optical design.

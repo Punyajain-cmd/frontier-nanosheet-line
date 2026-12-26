@@ -32,6 +32,8 @@ def project_files() -> list[Path]:
             continue
         if "tmp" in path.parts:
             continue
+        if ".git" in path.parts:
+            continue
         if path == ZIP_PATH:
             continue
         if path.name == "A Time Scaling Theory for Multi-Layer.pdf":
@@ -57,16 +59,21 @@ def build_project_text(files: list[Path]) -> str:
         "  SRAM threshold              334 mV",
         "  fanout-of-4                 1.90 ps",
         "  metal half-pitch            11 nm, printed by NA 0.55, contrast 0.78",
-        "  scanner                     249 W at intermediate focus, 0.46 m/s, 72 ms per field",
-        "  column                      11.3 Pa of air for 99 percent transmission over 5 m",
+        "  scanner                     259 W at intermediate focus, 0.46 m/s, 72 ms per field",
+        "  column                      5 Pa hydrogen over 5 m, transmission 0.962",
         "  wafer                       150 mm, 10 fields",
         "  oxide                       25 nm, 1000 C, 65 min",
         "  hafnium oxide               31 cycles at 300 C, anneal 550 C, 0.90 nm electrical",
         "",
         "Closed since the last package",
-        "  No pellicle. Intermediate-focus power is 249 W. Drive laser at 5 percent is 5.0 kW.",
+        "  No pellicle. Mirrors alone need 249 W. Hydrogen at 5 Pa over 5 m transmits 0.962,",
+        "  so intermediate focus is 259 W and the drive laser at 5 percent is 5.2 kW.",
         "  The collector is an ellipsoid: rim radius 130 mm, plasma radius 0.67 mm.",
-        "  The collector absorbs about 117 W of in-band light and must reject that heat.",
+        "  The collector absorbs about 122 W of in-band light and must reject that heat.",
+        "  Empty-shell outgassing after 10 h needs 0.0004 L/s to hold 5 Pa.",
+        "  Pump-down to 5 Pa needs 14.6 L/s for 10 minutes.",
+        "  Distillation: relative volatility 2.44, 16 Fenske stages, 4800 mm shell.",
+        "  L/lambda is 1.47 at 14 nm. L/lambda = 1.50 at 14.25 nm, where DIBL is 24.7 mV/V.",
         "  Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur",
         "  is swept in FINISH.txt. Overlay has to fit in the space that remains.",
         "  Machine 26 is the actinic mask inspector.",

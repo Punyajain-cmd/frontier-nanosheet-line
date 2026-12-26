@@ -1,12 +1,12 @@
 Source optics and the remaining edge budget
 
 The line has no pellicle, so the source power is lower than the earlier pellicle budget.
-  power at intermediate focus     248.7 W
-  photons per second at that focus 1.69e+19
-  drive laser at 5 percent         5.0 kW
+  power at intermediate focus     258.6 W
+  photons per second at that focus 1.76e+19
+  drive laser at 5 percent         5.2 kW
   collector reflectivity           0.68
-  in-band power into the collector 365.7 W
-  heat the collector must reject   117.0 W
+  in-band power into the collector 380.3 W
+  heat the collector must reject   121.7 W
 
 Collector, an ellipsoid
   half-angle                       60 deg
@@ -18,14 +18,21 @@ Collector, an ellipsoid
   plasma radius that fills 3.3 mm^2 sr  0.67 mm
   One focus is the plasma. The other focus is the scanner flange.
   The droplet and the drive-laser pulse are not part of this geometry.
-  coolant for 117.0 W at a 5 K rise  0.34 L/min of water
+  coolant for 121.7 W at a 5 K rise  0.35 L/min of water
 
 Scanner vacuum, from the STEP vessel
   inner volume                     0.885 m^3
+  inner wall area                  5.88 m^2
+  hydrogen operating pressure      5.0 Pa
+  hydrogen transmission, 5 m       0.962
+  hydrogen for 99 percent          1.29 Pa
   air pressure for 99 percent      11.3 Pa
-  ideal pump, 10 min               13.4 L/s
-  ideal pump, 30 min               4.5 L/s
-  Outgassing is extra. These speeds are lower bounds.
+  ideal pump to 5 Pa, 10 min       14.6 L/s
+  ideal pump to 5 Pa, 30 min       4.9 L/s
+  outgassing, empty shell, 10 h    1.76e-06 Pa m^3/s
+  speed to hold 5 Pa against that  0.0004 L/s
+  The hold speed is far below the pump-down speed, so pump-down sets the pump.
+  Internals add area. The outgassing load above is the empty shell.
 
 Edge budget, NA 0.55, with Gaussian resist blur
   sigma (nm)   NILS    1-sigma edge (nm)   space left (nm)

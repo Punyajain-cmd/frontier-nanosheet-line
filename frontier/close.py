@@ -17,7 +17,8 @@ from frontier.advance import METAL_PITCH, SENSE, build_report as sram_report
 from frontier.advance import margins, vmin
 from frontier.circuit import size_p_over_n
 from frontier.design import VDD, build_nmos, build_report as logic_report
-from frontier.electrostatics import integrity
+from frontier.electrostatics import integrity, scale_length
+from frontier.machine import with_hydrogen_column
 from frontier.euv import (
     bragg_period,
     drive_laser_power,
@@ -78,6 +79,7 @@ def closing_section(gate_ratio: float, sized: dict, nominal_latch: dict) -> str:
         pellicle_two_pass=1.0,  # the line has no pellicle
         duty_cycle=0.30,
     )
+    power = with_hydrogen_column(power)
     if_power = power["intermediate_focus_power"]
     rate = photon_rate(if_power)
     laser = drive_laser_power(if_power, IN_BAND_EFFICIENCY)
@@ -126,6 +128,8 @@ def closing_section(gate_ratio: float, sized: dict, nominal_latch: dict) -> str:
     w(f"  photon energy                  {photon_energy_ev():.1f} eV")
     w(f"  vacuum Bragg period            {bragg_period()*1e9:.2f} nm")
     w(f"  power on the wafer             {power['wafer_power']:.2f} W")
+    w(f"  mirrors alone                  {power['mirror_intermediate_focus_power']:.0f} W")
+    w(f"  hydrogen transmission          {power['hydrogen_transmission']:.3f}")
     w(f"  power into the illuminator     {if_power:.0f} W")
     w(f"  in-band photons per second     {rate:.2e}")
     w(f"  drive laser at {IN_BAND_EFFICIENCY:.0%} in-band     {laser/1e3:.1f} kW")
@@ -142,6 +146,12 @@ def closing_section(gate_ratio: float, sized: dict, nominal_latch: dict) -> str:
     per_nm = (by_length[10][1] - by_length[14][1]) / 4.0
     w("  Swing only moves a few millivolts across this range. DIBL is the sensitive one:")
     w(f"  {by_length[14][1]:.0f} mV/V at 14 nm, {by_length[10][1]:.0f} mV/V at 10 nm, {per_nm:.1f} mV/V per nanometer.")
+    lam_nm = scale_length(5e-9, 0.9e-9) * 1e9
+    length_15 = 1.5 * lam_nm
+    info_15 = integrity(5e-9, 0.9e-9, length_15 * 1e-9, vds=0.70)
+    w(f"  L/lambda at 14 nm is {14.0/lam_nm:.2f}. The length where L/lambda = 1.50 is {length_15:.2f} nm.")
+    w(f"  At that length DIBL is {info_15.dibl_mv_per_v:.1f} mV/V, against {by_length[14][1]:.1f} mV/V at 14 nm.")
+    w("  The 14 nm gate stays. The electrostatics are the check, and the rule of thumb is not.")
     if epe["dipole"] < float("inf"):
         shift = 3.0 * epe["dipole"] * 1e9 * per_nm
         w(f"  A 3σ dipole edge of {3*epe['dipole']*1e9:.1f} nm, taken as a gate-length error,")
