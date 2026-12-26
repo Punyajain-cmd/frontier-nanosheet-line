@@ -1,0 +1,71 @@
+6T SRAM, dipole illuminator, 13.5 nm photon budget
+
+Bitcell devices, 3 nanosheets, Ioff target 1 nA/um
+  Vt0                 334.1 mV
+  PU : PG : PD width  12 : 18 : 26 nm
+  supply              0.70 V
+
+Margins at 0.70 V
+  inverter trip       325 mV
+  read bump           125 mV
+  read margin         200 mV    (trip minus bump)
+  write level         128 mV
+  write margin        197 mV    (trip minus the level the '1' is pulled to)
+  hold SNM            270 mV
+  read SNM            121 mV
+  still good down to  0.40 V
+    at that supply, read margin 141 mV, write margin 125 mV, read SNM 64 mV
+
+Pelgrom mismatch, A_vt = 1 mV·um
+  σ Vt pull-down    19.6 mV
+  σ Vt pass-gate    22.8 mV
+  σ Vt pull-up      26.5 mV
+  6σ of PD and PG     180 mV    (root-sum-square, the read-bump corner)
+  read margin / 6σ    1.11
+  supply where read margin still covers 6σ    0.60 V
+  The butterfly is still bistable below that. Mismatch is what runs out first.
+
+Layout rule deck
+  width               112.5 nm    (2 gate pitches plus a shared gate cut)
+  NMOS ribbon         26.0 nm
+  PMOS ribbon         12.0 nm
+  well gap            40.0 nm
+  shared rail         24.0 nm
+  epi extension       20.0 nm
+  height              122.0 nm
+  area                0.0137 um^2
+  array density       72.9 Mb/mm^2
+  A published high-density 6T at this generation is about 0.021 um^2.
+  The difference is contact enclosure and gate-cut detail this deck does not draw.
+
+Bitline, 256 cells, 100 mV sense
+  capacitance         8.01 fF
+  read current        78.0 uA
+  develop time        10.3 ps
+  Capacitance is the pass-gate drain plus one cell of bitline wire. A real column adds contacts and neighbor coupling, so this time is a lower bound.
+
+Illuminator at the 11 nm metal half-pitch
+  conventional σ=0.7          contrast 0.00
+  dipole σ_center=0.88  pole radius 0.12
+    best focus                contrast 0.61
+    40 nm defocus             contrast 0.60
+  EUV NA 0.55, conventional   contrast 0.78
+  The dipole puts the 0 and +1 orders on opposite sides of the pupil, at nearly equal radius,
+  so a few tens of nanometers of defocus barely moves the contrast. What it spends is
+  orientation: a line running the other way still sees the conventional source and has no image.
+
+13.5 nm photons
+  photon energy        91.8 eV
+  vacuum Bragg period  6.75 nm    (Mo/Si pairs are built near this)
+  dose                 30 mJ/cm^2
+  absorbed in one pitch square, 15% absorption    1480 photons
+  absorbed in an 11 nm x 3 nm edge                101 photons
+  shot noise at that edge, σ/N                    0.100
+
+Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
+  mirrors in the path   11    (6 projection + 4 illuminator + the mask)
+  transmission          0.0144    (0.68 per mirror, no pellicle)
+  power at the wafer    1.07 W
+  power the source must deliver before those mirrors    249 W
+  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  geometry and the heat it rejects are in FINISH.txt.

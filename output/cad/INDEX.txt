@@ -1,0 +1,33 @@
+Editable STEP models, millimetres, exported from FreeCAD.
+Each file is one machine. Each named solid is a separate body.
+Tubes are hollow. source_collector.step is the ellipsoid collector and its cooling jacket.
+actinic_mask_inspector.step inspects the mask multilayer at 13.5 nm.
+Wafer diameter 150 mm.
+
+arc_furnace.step
+tcs_reactor.step
+distillation_column.step
+siemens_reactor.step
+crystal_puller.step
+wire_saw.step
+oxidation_furnace.step
+wafer_bonder.step
+wafer_grinder.step
+cmp_polisher.step
+wet_bench.step
+epitaxy_reactor.step
+dielectric_cvd.step
+ald_reactor.step
+plasma_etch.step
+euv_scanner.step
+resist_track.step
+tungsten_cvd.step
+sputter_tool.step
+copper_plating_cell.step
+ellipsometer.step
+cd_sem.step
+overlay_tool.step
+ebeam_mask_writer.step
+source_collector.step
+actinic_mask_inspector.step
+probe_station.step

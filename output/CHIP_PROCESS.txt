@@ -1,0 +1,409 @@
+Making this chip
+=================
+
+A step stays only when a dimension already computed requires it, or when a
+physical law those dimensions rely on requires it.
+
+The transistor is three silicon sheets, each 5 nm thick, under a gate 14 nm
+long with 0.9 nm electrical oxide thickness. Spacer length is 5 nm at a
+relative permittivity near 4. The suspension gap is 10 nm. NMOS sheet width
+is 22 nm. PMOS is wider by the inverter ratio 1.58. Contacted gate pitch is
+45 nm. Threshold is a work function: 270 mV for logic, 334 mV for the SRAM
+cell. Series resistance is 200 ohm-um NMOS and 250 ohm-um PMOS.
+
+The wire is copper, 12 by 24 nm, spaces 12 nm, vertical gap 12 nm, dielectric
+relative permittivity 2.7, printed at 11 nm half-pitch. Three copper levels
+close the inverter, the SRAM, and the 1 mm wire.
+
+The line starts at quartz. Four raw-material processes make the polysilicon.
+42 chip processes follow. 26 machines are built. 14 masks run on one scanner.
+The wafer is 150 mm, which holds 10 fields of 26 x 33 mm.
+
+The end product is one die: logic inverters, the 6T SRAM, contacts, three
+copper levels, aluminum probe pads. The sacrificial SiGe is gone.
+
+
+RAW SILICON
+-----------
+
+R1. Reduce quartz with carbon in a submerged-arc furnace.
+    Electrode zone near 2000 C. Silicon forms above about 1811 C.
+    For a 7.91 kg charge: 16.9 kg quartz, 6.8 kg carbon, 95 kWh.
+    Machine: arc furnace.
+
+R2. React the metallurgical silicon with hydrogen chloride at 300 C.
+    Si + 3 HCl gives trichlorosilane.
+    Machine: trichlorosilane reactor.
+
+R3. Distill the chlorosilanes.
+    Machine: distillation column.
+
+R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
+    Rod 1.77 m at 50 mm. About 103 h at 3.4 um/min.
+    Machine: Siemens reactor.
+
+The heat schedule for the chip itself is in MANUFACTURING.txt.
+Oxide and bond anneal are 1000 C. The hydrogen bake is 800 C and happens
+only before the SiGe stack. Epitaxy is 550 C. The SiGe release is 500 C.
+Hafnium oxide is deposited at 300 C for 31 cycles and annealed at 550 C.
+Copper and the low-k dielectric stay at or below 400 C.
+After the inner-spacer etch the wafer enters the epitaxy reactor through a
+load lock, because an 800 C bake would pass the Ge reflow limit.
+
+
+WAFER
+-----
+
+1. Pull a single crystal from the polysilicon.
+   The wafer is 150 mm. The 5 nm sheet has to be one crystal.
+   Machine: crystal puller.
+
+2. Saw and lap the boule into wafers.
+   Machine: wire saw.
+
+3. Grow 25 nm of thermal oxide on the handle.
+   This oxide is the isolation. At 0.7 V the field in 25 nm of oxide is far
+   below oxide breakdown, so a doped well is unnecessary. 25 nm is a process
+   choice, not an electrical-model output.
+   Machine: furnace.
+
+4. Bond the seed wafer to the handle.
+   Machine: bonder.
+
+5. Grind the seed back.
+   Machine: grinder.
+
+6. Polish the seed to a continuous crystal surface.
+   The channel thickness is the later epitaxy, not this polish. The seed only
+   has to be crystal, and thin enough that the ribbon etch reaches the oxide.
+   Machine: polisher.
+
+
+CHANNEL
+-------
+
+7. Clean and leave the silicon hydrogen-terminated.
+   A native oxide makes the epitaxy polycrystalline. The scale-length solution
+   assumes crystal silicon.
+   Machine: wet bench.
+
+8. Grow Si 5 nm, SiGe 10 nm, three times, silicon on top, at 550 C.
+   5 nm is the sheet in the electrostatics. 10 nm of SiGe becomes the gap the
+   gate fills. The sacrificial layer is 30 percent germanium, so the later
+   HCl release removes it and leaves the silicon. Selectivity is about 55 to 1.
+   Machine: epitaxy reactor.
+
+9. Deposit a hardmask.
+   It has to carry a 22 nm width through a stack 35 nm tall.
+   Machine: dielectric CVD.
+
+10. Expose the ribbons.
+    NMOS width 22 nm. PMOS wider by 1.58. Same mask.
+    Machine: resist track and EUV scanner.
+
+11. Etch the stack and stop on the buried oxide. Strip the resist.
+    This sets the sheet width and separates neighbors.
+    Machine: plasma etch, wet bench.
+
+12. Fill between ribbons with oxide.
+    Machine: dielectric CVD.
+
+13. Polish flat.
+    Depth of focus at 13.5 nm and NA 0.55 is lambda/NA^2, about 45 nm.
+    Machine: polisher.
+
+
+GATE
+----
+
+14. Deposit sacrificial amorphous silicon, about 80 nm.
+    Holds the gate length until the real metal exists. The height is a polish
+    margin over the 35 nm stack, a process choice.
+    Machine: dielectric CVD.
+
+15. Expose the gate: a 14 nm line on a 45 nm contacted pitch.
+    Machine: resist track and EUV scanner.
+
+16. Etch the sacrificial gate and strip.
+    This etch is the gate length. A 1.7 nm edge, read as a length error, is
+    about 10 mV/V of DIBL.
+    Machine: plasma etch.
+
+17. Deposit 5 nm of dielectric with relative permittivity near 4 and etch it
+    back off the horizontal surfaces.
+    This is the outer spacer in the capacitance model.
+    Machine: ALD, plasma etch.
+
+18. Recess the SiGe about 5 nm in from the spacer edge.
+    Opens the pocket the inner spacer plugs.
+    Machine: plasma etch.
+
+19. Deposit that dielectric again and etch it back, leaving it only in the
+    pockets.
+    Stops source and drain epitaxy from filling the 10 nm gaps, and holds the
+    sheets after the SiGe is removed. Only a self-limiting film coats a 10 nm
+    cavity.
+    Machine: ALD, plasma etch.
+
+20. Open the NMOS regions.
+    Machine: resist track and EUV scanner.
+
+21. Grow in-situ doped n-type silicon on the sheet ends.
+    This is the 200 ohm-um source plus drain. The doping is set to hit that
+    resistance. The resistance is an input of the current model.
+    Machine: epitaxy reactor.
+
+22. Open the PMOS regions.
+    Machine: resist track and EUV scanner.
+
+23. Grow in-situ doped p-type SiGe on the PMOS sheet ends.
+    This is the 250 ohm-um PMOS resistance.
+    Machine: epitaxy reactor.
+
+24. Fill with oxide.
+    Machine: dielectric CVD.
+
+25. Polish until the sacrificial gate is exposed.
+    Machine: polisher.
+
+26. Remove the sacrificial silicon.
+    Machine: plasma etch.
+
+27. Remove the remaining SiGe with hydrogen chloride at 500 C.
+    Three 5 nm sheets stay suspended across 10 nm gaps, anchored by the inner
+    spacers and the source and drain. Etched from both sides of a 22 nm ribbon,
+    the silicon loss is 0.20 nm. Stop when the gap is clear.
+    Machine: epitaxy reactor, or a dedicated etch chamber on that tool.
+
+28. Form 0.4 nm of chemical oxide, then hafnium oxide in 31 ALD cycles at 300 C.
+    Electrical thickness is 0.4 + 2.6 * 3.9/20 = 0.91 nm, the 0.9 nm EOT.
+    Hafnium oxide permittivity 20 is the process value used in that
+    arithmetic. A directional deposit would miss the underside of each sheet.
+    Machine: wet bench, ALD.
+
+29. Anneal to densify the hafnium oxide.
+    Last hot step. Copper and the low-k dielectric stay cold.
+    Machine: furnace.
+
+30. Deposit the NMOS work-function metal on the oxide.
+    Logic threshold is the fitted 270 mV. The metal is one whose work function
+    sits near the silicon conduction band. Which metal, and any dipole trim,
+    is a process choice that has to land on that voltage.
+    Machine: ALD.
+
+31. Mask the NMOS, etch that metal off the PMOS, deposit the PMOS
+    work-function metal.
+    The metal touching the oxide sets the threshold. On the NMOS the second
+    metal sits on top of the first and does not move the interface. One mask.
+    Machine: resist track, EUV scanner, plasma etch, ALD.
+
+32. On SRAM devices only, add a dipole so the threshold is 334 mV.
+    The SRAM cell was fitted to 1 nA/um. Logic was fitted to 10 nA/um.
+    Machine: resist track, EUV scanner, ALD.
+
+33. Fill the gate with tungsten and polish it back.
+    The work-function films do not carry the gate current.
+    Machine: metal CVD, polisher.
+
+
+CONTACTS AND COPPER
+-------------------
+
+34. Deposit the contact dielectric.
+    Machine: dielectric CVD.
+
+35. Expose and etch contact holes to the source, drain, and gate.
+    Pitch follows the 45 nm contacted gate pitch.
+    Machine: resist track, EUV scanner, plasma etch.
+
+36. Line the hole with titanium and fill it with tungsten. Polish.
+    Copper against silicon eats the junction. The hole is too deep for a
+    directional film to fill. Nickel silicide is left out because it would
+    consume the thin epitaxy.
+    Machine: ALD, metal CVD, polisher.
+
+37. M1. Deposit low-k dielectric of relative permittivity 2.7. Expose the via.
+    Expose the trench. Etch both. Deposit a barrier near 0.5 nm. Sputter a
+    copper seed. Plate. Polish. Cap.
+    The wire model treats the whole 12 by 24 nm as copper. A thick barrier
+    would shrink that copper and raise the resistance already computed, so
+    the barrier is a sub-nanometer film. The cap stops copper diffusion and
+    sits inside the 12 nm vertical gap.
+    Machines: dielectric CVD, track, scanner, etch, ALD, sputter tool,
+    plating cell, polisher.
+
+38. M2. The same loop, orthogonal to M1.
+    A net has to turn. One direction cannot finish the inverter or both the
+    SRAM wordline and the bitline.
+
+39. M3. The same loop.
+    Power and the 1 mm wire. That wire's Elmore delay in this cross-section
+    is 29.5 ns.
+
+40. Deposit aluminum for the probe pads.
+    Machine: sputter tool.
+
+41. Expose and etch the pads.
+    Pads are large and still use the one scanner.
+    Machine: resist track, EUV scanner, plasma etch.
+
+42. Probe.
+    Machine: probe station.
+
+
+MASKS, ALL ON THE ONE SCANNER
+-----------------------------
+
+ 1 ribbon
+ 2 gate
+ 3 NMOS source and drain
+ 4 PMOS source and drain
+ 5 work-function select
+ 6 SRAM threshold dipole
+ 7 contact
+ 8 M1 via
+ 9 M1 trench
+10 M2 via
+11 M2 trench
+12 M3 via
+13 M3 trench
+14 pad
+
+The mask itself is a multilayer mirror, molybdenum and silicon, period
+6.75 nm, with an absorber written at 4x by the e-beam tool. An 11 nm line
+on the wafer is 44 nm on the mask.
+
+
+FINISHED STACK, BOTTOM TO TOP
+-----------------------------
+
+Handle                  silicon
+Isolation               thermal SiO2, 25 nm
+Sheets                  crystal silicon, 3 x 5 nm
+Inner spacer            dielectric, permittivity near 4, 5 nm, at the ends
+Gate dielectric         0.4 nm chemical SiO2 + 2.6 nm HfO2
+NMOS gate interface     low work-function metal, 270 mV logic
+PMOS gate interface     higher work-function metal
+SRAM dipole             SRAM devices only, 334 mV
+Gate fill               tungsten
+NMOS source and drain   phosphorus-doped silicon, 200 ohm-um
+PMOS source and drain   boron-doped SiGe, 250 ohm-um
+Contact                 titanium liner, tungsten fill
+Dielectric              permittivity 2.7 around the copper
+Barrier and cap         sub-nm barrier, thin cap inside the modeled gaps
+Wires                   copper, 12 x 24 nm, three levels
+Pads                    aluminum
+
+
+CONSUMABLES
+-----------
+
+Quartz and carbon            reduced to metallurgical silicon
+Hydrogen chloride            trichlorosilane synthesis, and the SiGe release
+Polysilicon                  the crystal puller charge, and the silicon source gas
+Oxygen                       buried oxide and interfacial oxide
+Germane                      sacrificial SiGe and the PMOS source and drain
+Phosphine and diborane       in-situ doping
+Hydrogen chloride            selective SiGe removal
+Hafnium precursor, oxidant   gate dielectric
+Work-function precursors     both gate interfaces and the SRAM dipole
+Tungsten precursor           gate fill and contacts
+Titanium precursor           contact liner
+Organosilicon precursor      low-k dielectric, oxides, nitrides
+Copper target and bath       the three wire levels
+Aluminum target              pads
+EUV resist and developer     every mask, then stripped
+Molybdenum and silicon       mask multilayer, not left on the wafer
+Mask absorber                on the mask
+Low-expansion mask blank     so absorbed EUV does not shift the pattern
+Dilute HF, oxidizing clean, deionized water
+Halogen etch gases matched to each film
+Argon and nitrogen
+
+Feedstock starts at quartz and carbon. The four raw-material machines above
+turn that into the polysilicon the crystal puller melts.
+
+
+MACHINES TO BUILD
+-----------------
+
+ 1 Arc furnace          quartz and carbon to metallurgical silicon
+ 2 Trichlorosilane reactor   silicon to SiHCl3 at 300 C
+ 3 Distillation column  purify the chlorosilanes
+ 4 Siemens reactor      polysilicon rods at 1100 C
+ 5 Crystal puller       one silicon crystal, 150 mm wafer
+ 6 Wire saw             wafers from the boule
+ 7 Furnace              25 nm oxide at 1000 C for 65 min, bond anneal, 550 C gate anneal
+ 8 Bonder               seed onto the oxidized handle
+ 9 Grinder              seed wafer bulk
+10 Polisher             seed, isolation, gate uncover, contacts, every copper level
+11 Wet bench            pre-epi clean and strips
+12 Epitaxy reactor      550 C stack and source-drain, load lock, 500 C SiGe release
+13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
+14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
+15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper
+16 EUV scanner NA 0.55  13.5 nm, 249 W into at most 3.3 mm^2 sr, air at or below 11.3 Pa
+                        over a 5 m path for 99 percent transmission, stage 0.46 m/s,
+                        72 ms per field. Source is a module of this machine.
+17 Resist track         coat, bake, develop
+18 Metal CVD            tungsten gates and contacts
+19 Sputter tool         copper seed, aluminum pads, Mo/Si mask blanks. One tool, several targets
+20 Copper plating cell  fill the wires
+21 Ellipsometer         0.9 nm electrical thickness and the 5 nm sheets
+22 CD-SEM               14 nm gates, 11 nm lines, and mask absorber defects
+23 Overlay tool         placement inside the space left after photon noise and resist blur
+24 E-beam mask writer   absorber at 4x
+25 Probe station        land on the finished pads
+26 Actinic mask inspector  13.5 nm inspection of the multilayer, which the CD-SEM cannot see
+
+Vacuum pumps belong to the vacuum tools. They are not separate machines.
+The furnace is one tube. The polisher is one machine.
+
+
+BUILD ORDER
+-----------
+
+First the silicon: arc furnace, trichlorosilane reactor, distillation, Siemens reactor.
+Then the wafer: furnace, puller, saw, bonder, grinder, polisher.
+Then the films whose thicknesses are already numbers: wet bench, epitaxy,
+dielectric CVD, ALD, plasma etch, metal CVD.
+Then patterning, whose optical spec is already computed: sputter tool,
+e-beam writer, scanner, resist track.
+Then copper, then measurement: plating cell, ellipsometer, CD-SEM, overlay,
+actinic inspector, probe.
+
+
+REMOVED
+-------
+
+Ion implanter.
+  Threshold is the work function. Dopants are grown into the source and drain.
+  Isolation is the buried oxide, made by bonding and polishing.
+
+193 nm immersion scanner.
+  Contrast at 11 nm half-pitch on that tool is zero.
+
+Multiple patterning.
+  NA 0.55 prints the pitch in one exposure, contrast 0.78.
+
+Millisecond spike anneal.
+  Source and drain dopants are incorporated during epitaxy.
+
+Nickel silicide.
+  It would consume the thin doped epitaxy. The contact is titanium on that epitaxy.
+
+Pellicle.
+  It took 20 percent of the dose. The minimum column uses a clean mask.
+
+Metal levels above M3.
+  The inverter, the SRAM, and the 1 mm wire close in three copper levels.
+
+Well lithography and well doping.
+  The ribbon etch stops on oxide, so the two device types do not share a body.
+
+A second lithography tool for the coarse masks.
+  Pads and region masks still run on the one EUV scanner.
+
+A separate droplet-generator light source.
+  The scanner includes one source module fixed by wavelength, 249 W, and
+  3.3 mm^2 sr. The collector geometry is in FINISH.txt.

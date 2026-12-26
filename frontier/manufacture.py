@@ -1,0 +1,404 @@
+"""Heat treatments and machine sizes for this chip, from raw silicon to the die.
+
+Run from the workspace root:
+
+    python -m frontier.manufacture
+
+Rate constants that this project does not derive are named with their source.
+Times, powers, and machine dimensions are computed from those constants and
+from the dimensions already fixed by the device and the scanner.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "output"
+
+# Device and scanner numbers already computed in this project.
+SHEET_NM = 5.0
+GAP_NM = 10.0
+EOT_NM = 0.9
+GATE_NM = 14.0
+FIELD_X_MM = 26.0
+FIELD_Y_MM = 33.0
+SCAN_SPEED_M_S = 0.46
+COLUMN_PATH_M = 5.0
+AIR_PRESSURE_PA = 11.3
+
+# Wafer. A 100 mm wafer holds only two 26 x 33 mm fields once the corners
+# must sit inside a 3 mm edge exclusion. 150 mm is the smallest standard
+# diameter that holds a useful lot. Thickness 625 um is the usual thickness
+# for that diameter, a handling choice.
+WAFER_DIAMETER_MM = 150.0
+WAFER_THICKNESS_MM = 0.625
+EDGE_EXCLUSION_MM = 3.0
+KERF_MM = 0.18
+SI_DENSITY = 2330.0  # kg/m^3
+
+# Thin dry oxide, Penn ScholarlyCommons tool data, Deal-Grove fit.
+# B in nm^2/min, B/A in nm/min. Native oxide 1.3 nm.
+OXIDE_RATES = {
+    900: (2.1, 0.2),
+    950: (7.0, 0.4),
+    1000: (17.5, 0.8),
+    1050: (42.4, 1.2),
+}
+NATIVE_OXIDE_NM = 1.3
+BOX_NM = 25.0
+# Linear-rate activation energy from the same fit.
+EA_LINEAR_EV = 1.55
+K_EV = 8.617333262e-5
+
+# HfO2. TDMAH + water at 300 C: 0.088 nm/cycle, Hf:O = 1:2
+# (HZDR, Applied Surface Science 506, 2020). 300 C deposited films shrink
+# 5 to 7 percent on anneal (ECS, HfO2 deposition and annealing).
+HFO2_NM = 2.6
+SIO2_IL_NM = 0.4
+HFO2_GPC_NM = 0.088
+HFO2_SHRINK = 0.06
+
+# SiGe release. Blanket HCl rates at 500 C, 600 Torr
+# (ECS MA2024, selective SiGe etch): Si 0.025, SiGe 30% 1.37 nm/min.
+SIGE_GE = 0.30
+SIGE_ETCH_NM_MIN = 1.37
+SI_ETCH_NM_MIN = 0.025
+NMOS_WIDTH_NM = 22.0
+
+# Preston. Kp ~ 1e-13 m^2/N for SiO2 in colloidal silica.
+PRESTON_KP = 1.0e-13
+CMP_PRESSURE_PA = 20.0e3
+CMP_SPEED_M_S = 0.8
+
+# Carbothermic reduction. SiO2 + 2C -> Si + 2CO, dH = 687 kJ/mol at 2000 C.
+DH_REDUCTION_J_MOL = 687.0e3
+SI_MOLAR_KG = 0.028085
+# Published furnace electricity is higher than the reaction enthalpy.
+FURNACE_KWH_PER_KG = 12.0
+
+STEFAN = 5.670374419e-8
+
+
+def oxidation_minutes(temp_c: int, thickness_nm: float, initial_nm: float = NATIVE_OXIDE_NM) -> float:
+    """Deal-Grove time for a dry oxide, using the thin-oxide rate constants."""
+    b, b_over_a = OXIDE_RATES[temp_c]
+    return (thickness_nm**2 - initial_nm**2) / b + (thickness_nm - initial_nm) / b_over_a
+
+
+def oxidation_sensitivity_nm_per_c(temp_c: int = 1000) -> float:
+    """Thickness change for +1 C, from the linear-rate activation energy.
+
+    Near 25 nm the growth is still mostly reaction-limited, so the linear
+    activation energy is the one that sets the furnace tolerance.
+    """
+    temp_k = temp_c + 273.15
+    fractional = EA_LINEAR_EV / (K_EV * temp_k**2)
+    # A 1 C change in rate, held for the nominal time, moves thickness by
+    # about that fraction of the grown thickness.
+    grown = BOX_NM - NATIVE_OXIDE_NM
+    return grown * fractional
+
+
+def hfo2_cycles() -> tuple[int, float, float]:
+    """Cycle count whose annealed electrical thickness is closest to 0.9 nm."""
+    best = None
+    for cycles in range(1, 80):
+        as_deposited = cycles * HFO2_GPC_NM
+        after = as_deposited * (1.0 - HFO2_SHRINK)
+        eot = SIO2_IL_NM + after * 3.9 / 20.0
+        err = abs(eot - EOT_NM)
+        if best is None or err < best[0]:
+            best = (err, cycles, as_deposited, after)
+    assert best is not None
+    return best[1], best[2], best[3]
+
+
+def release_silicon_loss_nm() -> tuple[float, float, float]:
+    """Silicon lost while the SiGe is etched out from both sides of the ribbon.
+
+    Blanket selectivity is the ratio of the two HCl rates. Lateral rates are
+    lower than blanket rates, so the time is not taken from the blanket rate.
+    The silicon loss depends on selectivity, not on the absolute rate.
+    """
+    half_width = NMOS_WIDTH_NM / 2.0
+    selectivity = SIGE_ETCH_NM_MIN / SI_ETCH_NM_MIN
+    silicon_loss = half_width / selectivity
+    blanket_minutes = half_width / SIGE_ETCH_NM_MIN
+    return selectivity, silicon_loss, blanket_minutes
+
+
+def fields_on_wafer() -> int:
+    radius = WAFER_DIAMETER_MM / 2.0 - EDGE_EXCLUSION_MM
+    count = 0
+    x = -radius
+    while x + FIELD_X_MM <= radius:
+        y = -radius
+        while y + FIELD_Y_MM <= radius:
+            corners = (
+                (x, y),
+                (x + FIELD_X_MM, y),
+                (x, y + FIELD_Y_MM),
+                (x + FIELD_X_MM, y + FIELD_Y_MM),
+            )
+            if all(cx * cx + cy * cy <= radius * radius for cx, cy in corners):
+                count += 1
+            y += FIELD_Y_MM
+        x += FIELD_X_MM
+    return count
+
+
+def crystal_plan(wafers: int = 25) -> dict:
+    needed = wafers * (WAFER_THICKNESS_MM + KERF_MM) + 20.0
+    # A body shorter than about 120 mm is mostly shoulder and tail, and the
+    # diameter control has no steady section. Grow at least that length.
+    body_mm = max(needed, 120.0)
+    radius_m = WAFER_DIAMETER_MM / 2000.0
+    mass_kg = math.pi * radius_m**2 * (body_mm / 1000.0) * SI_DENSITY
+    # Crucible diameter is about three times the crystal diameter.
+    crucible_mm = 3.0 * WAFER_DIAMETER_MM
+    # Charge leaves a melt heel. 1.6 times the crystal mass.
+    charge_kg = 1.6 * mass_kg
+    pull_mm_min = 1.0
+    body_minutes = body_mm / pull_mm_min
+    return {
+        "body_mm": body_mm,
+        "mass_kg": mass_kg,
+        "crucible_mm": crucible_mm,
+        "charge_kg": charge_kg,
+        "body_minutes": body_minutes,
+    }
+
+
+def puller_radiated_kw(crucible_mm: float) -> float:
+    """Lower bound on heater power: radiation from the melt surface.
+
+    Liquid silicon emissivity is taken as 0.30. The free surface is the
+    crucible mouth. Wall losses are extra, so the heater is sized at twice
+    this radiation.
+    """
+    area = math.pi * (crucible_mm / 2000.0) ** 2
+    temp_k = 1414.0 + 273.15
+    watts = 0.30 * STEFAN * temp_k**4 * area
+    return watts / 1000.0
+
+
+def siemens_plan(poly_kg: float) -> dict:
+    """One U-rod batch that yields `poly_kg` of polysilicon.
+
+    Seed diameter 8 mm, finished diameter 50 mm. Growth rate 3.4 um/min is
+    the published laboratory rate at 1100 C. Industrial rods grow faster.
+    """
+    r0 = 0.004
+    r1 = 0.025
+    volume = poly_kg / SI_DENSITY
+    length_m = volume / (math.pi * (r1**2 - r0**2))
+    radial_um = (r1 - r0) * 1.0e6
+    rate_um_min = 3.4
+    hours = radial_um / rate_um_min / 60.0
+    # Radiation from the finished rod, emissivity 0.7, wall at 400 C.
+    area = math.pi * 2.0 * r1 * length_m
+    t_rod = 1100.0 + 273.15
+    t_wall = 400.0 + 273.15
+    watts = 0.70 * STEFAN * (t_rod**4 - t_wall**4) * area
+    return {
+        "length_m": length_m,
+        "hours": hours,
+        "radiated_kw": watts / 1000.0,
+        "poly_kg": poly_kg,
+    }
+
+
+def cmp_rate_nm_min() -> float:
+    rate_m_s = PRESTON_KP * CMP_PRESSURE_PA * CMP_SPEED_M_S
+    return rate_m_s * 1.0e9 * 60.0
+
+
+def reduction_energy(poly_kg: float) -> dict:
+    moles = poly_kg / SI_MOLAR_KG
+    enthalpy_kwh = moles * DH_REDUCTION_J_MOL / 3.6e6
+    return {
+        "enthalpy_kwh": enthalpy_kwh,
+        "furnace_kwh": poly_kg * FURNACE_KWH_PER_KG,
+        "quartz_kg": poly_kg * (60.084 / 28.085),
+        "carbon_kg": poly_kg * (2.0 * 12.011 / 28.085),
+    }
+
+
+def heat_schedule() -> list[dict]:
+    cycles, deposited, after = hfo2_cycles()
+    return [
+        {
+            "step": "Carbothermic reduction",
+            "temp_c": 2000,
+            "time": "batch, until the charge is reduced",
+            "why": "Silicon forms above about 1811 C. The electrode zone is held near 2000 C.",
+        },
+        {
+            "step": "Trichlorosilane synthesis",
+            "temp_c": 300,
+            "time": "continuous fluidized bed",
+            "why": "Si + 3 HCl -> SiHCl3. The published synthesis temperature is 300 C.",
+        },
+        {
+            "step": "Siemens deposition",
+            "temp_c": 1100,
+            "time": "see the rod growth time",
+            "why": "Rod at 1100 C, wall near 400 C. Above 1150 C the deposit grows dendrites.",
+        },
+        {
+            "step": "Crystal pull",
+            "temp_c": 1414,
+            "time": "see the body pull time",
+            "why": "Silicon melts at 1414 C. Quartz softens there, so the crucible sits in graphite.",
+        },
+        {
+            "step": "Buried oxide",
+            "temp_c": 1000,
+            "time": f"{oxidation_minutes(1000, BOX_NM):.0f} min",
+            "why": "25 nm dry oxide. 1000 C keeps the time near an hour and the 1 C sensitivity under 0.3 nm.",
+        },
+        {
+            "step": "Bond anneal",
+            "temp_c": 1000,
+            "time": "2 h, nitrogen",
+            "why": "Si(100) on oxide reaches grind strength only above about 1000 C. Done before the stack exists.",
+        },
+        {
+            "step": "Pre-epitaxy hydrogen bake",
+            "temp_c": 800,
+            "time": "2 min, 1 to 10 Torr hydrogen",
+            "why": "Native oxide leaves the seed. Used once, before any SiGe is grown. An 800 C bake after the stack would pass the Ge reflow limit.",
+        },
+        {
+            "step": "Stack and source-drain epitaxy",
+            "temp_c": 550,
+            "time": "set by the film thickness and the measured growth rate",
+            "why": "SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that.",
+        },
+        {
+            "step": "SiGe release",
+            "temp_c": 500,
+            "time": "stopped when the gap is clear",
+            "why": "HCl removes SiGe and leaves silicon. 500 C is the published selective-etch temperature for this stack.",
+        },
+        {
+            "step": "Hafnium oxide ALD",
+            "temp_c": 300,
+            "time": f"{cycles} cycles",
+            "why": f"0.088 nm/cycle. Deposit {deposited:.2f} nm so a 6 percent anneal shrink lands near {after:.2f} nm.",
+        },
+        {
+            "step": "Hafnium oxide anneal",
+            "temp_c": 550,
+            "time": "60 s, nitrogen",
+            "why": "Densifies the film. Above 600 C the interfacial oxide grows and the 0.9 nm electrical thickness is lost.",
+        },
+        {
+            "step": "Low-k cure and every later heat",
+            "temp_c": 400,
+            "time": "cure of each dielectric level",
+            "why": "Copper and the SiCOH dielectric are held at or below 400 C.",
+        },
+    ]
+
+
+def build_text() -> str:
+    crystal = crystal_plan()
+    siemens = siemens_plan(crystal["charge_kg"])
+    energy = reduction_energy(crystal["charge_kg"])
+    selectivity, si_loss, blanket_min = release_silicon_loss_nm()
+    cycles, deposited, after = hfo2_cycles()
+    radiated = puller_radiated_kw(crystal["crucible_mm"])
+    lines: list[str] = []
+    w = lines.append
+    w("Manufacturing, from quartz to the die")
+    w("")
+    w("Wafer and lot")
+    w(f"  wafer diameter                 {WAFER_DIAMETER_MM:.0f} mm")
+    w(f"  fields of {FIELD_X_MM:.0f} x {FIELD_Y_MM:.0f} mm on one wafer   {fields_on_wafer()}")
+    w(f"  crystal body for 25 wafers     {crystal['body_mm']:.1f} mm, {crystal['mass_kg']:.2f} kg")
+    w(f"  crucible diameter              {crystal['crucible_mm']:.0f} mm")
+    w(f"  polysilicon charge             {crystal['charge_kg']:.2f} kg")
+    w("")
+    w("Raw silicon")
+    w(f"  quartz for that charge         {energy['quartz_kg']:.2f} kg")
+    w(f"  carbon for that charge         {energy['carbon_kg']:.2f} kg")
+    w(f"  reaction enthalpy              {energy['enthalpy_kwh']:.1f} kWh")
+    w(f"  furnace electricity at 12 kWh/kg  {energy['furnace_kwh']:.1f} kWh")
+    w("  The electrode zone is near 2000 C. Silicon leaves the furnace above 1811 C.")
+    w("")
+    w("Siemens rods")
+    w(f"  finished rod length            {siemens['length_m']:.2f} m at 50 mm diameter")
+    w(f"  growth time at 3.4 um/min      {siemens['hours']:.0f} h")
+    w(f"  radiation from the finished rod {siemens['radiated_kw']:.1f} kW")
+    w("  The 3.4 um/min rate is a laboratory measurement at 1100 C. The reactor")
+    w("  is designed to hold 1100 C on the rod and about 400 C on the wall.")
+    w("")
+    w("Crystal puller")
+    w(f"  body pull at 1 mm/min          {crystal['body_minutes']:.0f} min")
+    w(f"  melt-surface radiation         {radiated:.1f} kW")
+    w(f"  heater sized at twice that     {2 * radiated:.1f} kW")
+    w("  Argon atmosphere, 10 to 200 mbar. Crystal and crucible rotate in opposite directions.")
+    w("")
+    w("Heat treatments")
+    for row in heat_schedule():
+        w(f"  {row['temp_c']:4d} C  {row['step']}")
+        w(f"           {row['time']}")
+        w(f"           {row['why']}")
+    w("")
+    w("Oxidation time versus temperature, 25 nm dry oxide")
+    for temp in (900, 950, 1000, 1050):
+        w(f"  {temp} C   {oxidation_minutes(temp, BOX_NM):6.1f} min")
+    w(f"  thickness move per 1 C at 1000 C    {oxidation_sensitivity_nm_per_c():.2f} nm")
+    w("  Deal-Grove under-predicts oxide thinner than about 30 nm. The times above")
+    w("  use the thin-oxide rate constants, not the 1965 thick-oxide table.")
+    w("")
+    w("Gate dielectric")
+    w(f"  chemical oxide                 {SIO2_IL_NM:.1f} nm")
+    w(f"  hafnium oxide cycles           {cycles}")
+    w(f"  as deposited                   {deposited:.2f} nm")
+    w(f"  after 6 percent shrink         {after:.2f} nm")
+    eot = SIO2_IL_NM + after * 3.9 / 20.0
+    w(f"  electrical thickness           {eot:.2f} nm")
+    w("")
+    w("SiGe release")
+    w(f"  sacrificial composition        Si with {SIGE_GE*100:.0f} percent Ge")
+    w(f"  blanket selectivity vs Si      {selectivity:.0f}")
+    w(f"  silicon lost on a 22 nm ribbon {si_loss:.2f} nm, etched from both sides")
+    w(f"  blanket time for that half-width {blanket_min:.1f} min")
+    w("  The lateral rate is lower than the blanket rate, so the tool stops on")
+    w("  a clearance measurement. The silicon loss follows the selectivity.")
+    w("")
+    w("Polish")
+    w(f"  oxide removal at 20 kPa, 0.8 m/s   {cmp_rate_nm_min():.0f} nm/min")
+    w("  Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.")
+    w("  Later polishes stop inside the 45 nm focus budget.")
+    w("")
+    w("Machines added for the raw-material start")
+    w("  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor")
+    w("  The earlier chip machines stay. The line is 26 machines, including the actinic inspector.")
+    w("")
+    w("Scanner envelope")
+    w(f"  optical path                   {COLUMN_PATH_M:.0f} m, folded inside the vacuum vessel")
+    w(f"  column pressure                {AIR_PRESSURE_PA:.1f} Pa of air, or lower")
+    w(f"  wafer stage speed              {SCAN_SPEED_M_S:.2f} m/s")
+    w("  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.")
+    w("  The collector is an ellipsoid. One focus is the plasma, the other is that flange.")
+    w("  Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.")
+    w("  The actinic mask inspector is machine 26.")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    text = build_text()
+    OUTPUT.mkdir(exist_ok=True)
+    path = OUTPUT / "MANUFACTURING.txt"
+    path.write_text(text, encoding="utf-8")
+    print(text, end="")
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()

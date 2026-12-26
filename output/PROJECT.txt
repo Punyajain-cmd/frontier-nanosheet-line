@@ -1,0 +1,1125 @@
+Chips project, from the transistor to the die
+=============================================
+
+This document closes the work. The chip is a 3-sheet nanosheet at 0.70 V.
+The printer is one EUV scanner at NA 0.55. The line starts at quartz and
+ends at a probed die. 26 machines. Each machine has an editable STEP file.
+
+Closing numbers
+  gate length                 14 nm
+  sheet                       3 x 5 nm
+  electrical oxide            0.90 nm
+  logic threshold             270 mV
+  SRAM threshold              334 mV
+  fanout-of-4                 1.90 ps
+  metal half-pitch            11 nm, printed by NA 0.55, contrast 0.78
+  scanner                     249 W at intermediate focus, 0.46 m/s, 72 ms per field
+  column                      11.3 Pa of air for 99 percent transmission over 5 m
+  wafer                       150 mm, 10 fields
+  oxide                       25 nm, 1000 C, 65 min
+  hafnium oxide               31 cycles at 300 C, anneal 550 C, 0.90 nm electrical
+
+Closed since the last package
+  No pellicle. Intermediate-focus power is 249 W. Drive laser at 5 percent is 5.0 kW.
+  The collector is an ellipsoid: rim radius 130 mm, plasma radius 0.67 mm.
+  The collector absorbs about 117 W of in-band light and must reject that heat.
+  Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur
+  is swept in FINISH.txt. Overlay has to fit in the space that remains.
+  Machine 26 is the actinic mask inspector.
+  The STEP models are the sized machine bodies. They are editable solids.
+  They are not shop drawings of every valve, fastener, and cable.
+  The droplet and the drive-laser pulse stay outside the optical design.
+  The 5 percent conversion stays an input.
+
+Files
+  .gitignore
+  cad/__init__.py
+  cad/build_machines.py
+  cad/freecad_build.py
+  cad/step_export.py
+  cad/verify_step.py
+  frontier/__init__.py
+  frontier/advance.py
+  frontier/blur.py
+  frontier/circuit.py
+  frontier/close.py
+  frontier/design.py
+  frontier/electrostatics.py
+  frontier/euv.py
+  frontier/finish.py
+  frontier/lithography.py
+  frontier/machine.py
+  frontier/machine_report.py
+  frontier/manufacture.py
+  frontier/project_pack.py
+  frontier/sense.py
+  frontier/source.py
+  frontier/sram.py
+  frontier/test_physics.py
+  frontier/transistor.py
+  frontier/utilities.py
+  hf/README.md
+  output/cad/actinic_mask_inspector.step
+  output/cad/ald_reactor.step
+  output/cad/arc_furnace.step
+  output/cad/cd_sem.step
+  output/cad/cmp_polisher.step
+  output/cad/copper_plating_cell.step
+  output/cad/crystal_puller.step
+  output/cad/dielectric_cvd.step
+  output/cad/distillation_column.step
+  output/cad/ebeam_mask_writer.step
+  output/cad/ellipsometer.step
+  output/cad/epitaxy_reactor.step
+  output/cad/euv_scanner.step
+  output/cad/INDEX.txt
+  output/cad/overlay_tool.step
+  output/cad/oxidation_furnace.step
+  output/cad/plasma_etch.step
+  output/cad/probe_station.step
+  output/cad/resist_track.step
+  output/cad/siemens_reactor.step
+  output/cad/source_collector.step
+  output/cad/sputter_tool.step
+  output/cad/tcs_reactor.step
+  output/cad/tungsten_cvd.step
+  output/cad/wafer_bonder.step
+  output/cad/wafer_grinder.step
+  output/cad/wet_bench.step
+  output/cad/wire_saw.step
+  output/canvases/chip-process.canvas.tsx
+  output/canvases/frontier-chip-designs.canvas.tsx
+  output/canvases/manufacturing-line.canvas.tsx
+  output/CHIP_PROCESS.txt
+  output/COMPLETE_REPORT.txt
+  output/design_report.txt
+  output/device.png
+  output/dipole_contrast.png
+  output/FINISH.txt
+  output/gate_length.png
+  output/lithography_contrast.png
+  output/machine.png
+  output/machine_report.txt
+  output/MANUFACTURING.txt
+  output/metal_image.png
+  output/PROJECT.txt
+  output/sram_butterfly.png
+  output/sram_euv_report.txt
+  paper/build_paper.py
+  paper/frontier_nanosheet_line.md
+  paper/frontier_nanosheet_line.pdf
+  README.md
+  site/device.png
+  site/frontier_nanosheet_line.pdf
+  site/index.html
+  site/machine.png
+  site/metal_image.png
+  site/README.md
+  site/sram_butterfly.png
+
+
+========================================================================
+COMPLETE_REPORT.txt
+========================================================================
+
+Frontier chip and the scanner that prints it
+All numbers come from frontier/electrostatics.py through frontier/close.py.
+Wide-sheet electrostatics, virtual-source current, scalar partially coherent imaging.
+
+Frontier inverter design point
+Wide-sheet double-gate electrostatics (Taur scale length) + virtual-source current.
+Sidewall wrap is omitted, so short-channel control is slightly pessimistic.
+
+Geometry
+  sheets              3
+  sheet thickness     5.00 nm
+  EOT                 0.90 nm
+  gate length         14.00 nm
+  NMOS sheet width    22.00 nm
+  PMOS sheet width    34.66 nm   (Wp/Wn = 1.58)
+  NMOS Weff           162.0 nm
+  scale length        9.50 nm
+  L / lambda          1.47    (rule of thumb: keep this above ~1.5)
+  confinement E1      16.4 meV   (infinite well, m* = 0.916 m0, upper bound, not added to Vt)
+
+Electrostatics at Vds = 0.70 V
+  coupling dpsi/dVg   0.925
+  swing, 25 C         64.4 mV/dec
+  swing, 85 C         76.8 mV/dec
+  DIBL                25.7 mV/V
+  Vt0 (low Vds)       269.7 mV    set so Ioff = 10 nA/um at 25 C
+
+Current
+  NMOS Ion            991.7 uA/um     (0.99 mA/um)
+  NMOS Ioff 25 C      10.00 nA/um
+  NMOS Ioff 85 C      51.48 nA/um
+  PMOS Ion            695.4 uA/um     (0.70 mA/um)
+  PMOS Ioff 25 C      6.83 nA/um
+  Ion/Ioff NMOS       99168
+
+Capacitance
+  NMOS channel        0.0580 fF
+  NMOS gate           0.0758 fF
+  PMOS gate           0.1125 fF
+  inverter input      0.1883 fF
+  inverter self-load  0.0744 fF
+
+Delay, step input, average-current (CV/2)/Iavg
+  FO1 fall/rise/avg   0.60 ps / 0.60 ps / 0.60 ps
+  FO4 fall/rise/avg   1.90 ps / 1.90 ps / 1.90 ps
+  logical-effort tau  0.43 ps
+  inverter p          0.40
+  FO4 + 2 um wire     2.44 ps    (wire C = 0.2391 fF)
+  FO4 energy CV^2     0.405 fJ
+
+Local wire, 12 nm x 24 nm copper, 12 nm space, eps_r = 2.7
+  resistivity         18.73 uohm.cm   (bulk copper is 1.68)
+  R, C of 2 um        1301 ohm, 0.2391 fF
+  Elmore of 2 um      0.12 ps
+  Elmore of 1 mm      29.54 ns
+  length where wire Elmore equals FO4    8 um
+
+Cell, before place-and-route inflation
+  contacted gate pitch  45 nm
+  inverter footprint    3 CPP x 5 tracks = 135 nm x 120 nm
+  area                  0.0162 um^2
+  transistor density    123 MTr/mm^2   (2 devices / cell, 100% utilization)
+  period, 40 FO4 path   75.8 ps   (13.19 GHz)
+  power at that clock   10.48 W/mm^2 = 1048 W/cm^2
+  (activity 0.05, every device pays FO1 CV^2)
+  power at 4 GHz, activity 0.01    64 W/cm^2
+
+Lithography asked to print this cell
+  Metal pitch is an equal line/space. Gate pitch is not: the gate is a
+  14 nm line on a 45 nm pitch, which is an easier image than
+  equal lines and spaces at the gate length.
+  metal half-pitch   11.0 nm
+    193 nm immersion   k1=0.077   contrast=0.00
+    EUV NA 0.33        k1=0.269   contrast=0.00
+    EUV NA 0.55        k1=0.448   contrast=0.78
+  half the gate pitch 22.5 nm
+    193 nm immersion   k1=0.157   contrast=0.00
+    EUV NA 0.33        k1=0.550   contrast=0.93
+    EUV NA 0.55        k1=0.917   contrast=0.96
+
+Single-exposure reading: k1 below ~0.25 has no image. Contrast near 0 means the
+first orders missed a conventional sigma=0.7 pupil. Off-axis illumination and
+multiple patterning are how a scanner prints past that cliff; they are not in this contrast yet.
+
+6T SRAM, dipole illuminator, 13.5 nm photon budget
+
+Bitcell devices, 3 nanosheets, Ioff target 1 nA/um
+  Vt0                 334.1 mV
+  PU : PG : PD width  12 : 18 : 26 nm
+  supply              0.70 V
+
+Margins at 0.70 V
+  inverter trip       325 mV
+  read bump           125 mV
+  read margin         200 mV    (trip minus bump)
+  write level         128 mV
+  write margin        197 mV    (trip minus the level the '1' is pulled to)
+  hold SNM            270 mV
+  read SNM            121 mV
+  still good down to  0.40 V
+    at that supply, read margin 141 mV, write margin 125 mV, read SNM 64 mV
+
+Pelgrom mismatch, A_vt = 1 mV·um
+  σ Vt pull-down    19.6 mV
+  σ Vt pass-gate    22.8 mV
+  σ Vt pull-up      26.5 mV
+  6σ of PD and PG     180 mV    (root-sum-square, the read-bump corner)
+  read margin / 6σ    1.11
+  supply where read margin still covers 6σ    0.60 V
+  The butterfly is still bistable below that. Mismatch is what runs out first.
+
+Layout rule deck
+  width               112.5 nm    (2 gate pitches plus a shared gate cut)
+  NMOS ribbon         26.0 nm
+  PMOS ribbon         12.0 nm
+  well gap            40.0 nm
+  shared rail         24.0 nm
+  epi extension       20.0 nm
+  height              122.0 nm
+  area                0.0137 um^2
+  array density       72.9 Mb/mm^2
+  A published high-density 6T at this generation is about 0.021 um^2.
+  The difference is contact enclosure and gate-cut detail this deck does not draw.
+
+Bitline, 256 cells, 100 mV sense
+  capacitance         8.01 fF
+  read current        78.0 uA
+  develop time        10.3 ps
+  Capacitance is the pass-gate drain plus one cell of bitline wire. A real column adds contacts and neighbor coupling, so this time is a lower bound.
+
+Illuminator at the 11 nm metal half-pitch
+  conventional σ=0.7          contrast 0.00
+  dipole σ_center=0.88  pole radius 0.12
+    best focus                contrast 0.61
+    40 nm defocus             contrast 0.60
+  EUV NA 0.55, conventional   contrast 0.78
+  The dipole puts the 0 and +1 orders on opposite sides of the pupil, at nearly equal radius,
+  so a few tens of nanometers of defocus barely moves the contrast. What it spends is
+  orientation: a line running the other way still sees the conventional source and has no image.
+
+13.5 nm photons
+  photon energy        91.8 eV
+  vacuum Bragg period  6.75 nm    (Mo/Si pairs are built near this)
+  dose                 30 mJ/cm^2
+  absorbed in one pitch square, 15% absorption    1480 photons
+  absorbed in an 11 nm x 3 nm edge                101 photons
+  shot noise at that edge, σ/N                    0.100
+
+Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
+  mirrors in the path   11    (6 projection + 4 illuminator + the mask)
+  transmission          0.0144    (0.68 per mirror, no pellicle)
+  power at the wafer    1.07 W
+  power the source must deliver before those mirrors    249 W
+  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  geometry and the heat it rejects are in FINISH.txt.
+
+Closing the loop: sense latch, printed edge, gate length
+
+Sense latch, signal = 100 mV
+  minimum-width offset, 1σ     19.3 mV
+  minimum-width 6σ             116 mV
+  sized sheet width, N / P     34 / 54 nm
+  sized offset, 1σ             15.8 mV
+  sized 6σ                     95 mV
+  clears 6σ at 100 mV          True
+  regeneration time constant   0.38 ps
+  time to grow 100 mV to Vdd   0.7 ps
+  Wp/Wn held at the inverter   1.58
+  A minimum latch's 6σ offset is larger than the 100 mV the bitline developed,
+  so the latch devices are widened until the signal clears 6σ. Widening also
+  raises capacitance, which is already inside the regeneration time above.
+
+Printed edge at 11 nm half-pitch, 30 mJ/cm^2, 15% of the photons absorbed
+  photons in an 11 nm x 3 nm edge    101
+  relative shot noise                0.100
+  NILS, conventional 0.33            0.00
+  NILS, dipole 0.33                  1.91
+  NILS, conventional 0.55            2.46
+  1σ edge placement, conventional    no image
+  1σ edge placement, dipole          0.57 nm
+  1σ edge placement, high-NA         0.45 nm
+  contrast, dipole / high-NA         0.61 / 0.78
+  Edge placement is half-pitch × (σI/I) / NILS. It is the optical photon floor.
+  3σ dipole edge, one side           1.72 nm
+  both sides of one 11 nm space      3.45 nm
+  space remaining before the lines touch    7.55 nm
+  The photon floor fits. Resist blur and overlay share the space that remains.
+  The blur sweep is in FINISH.txt. A conventional 0.33 pupil has no
+  image here at all, so it has no edge to place.
+  Both line directions need their own dipole exposure. That layer is printed
+  twice, or the tool steps up to 0.55 NA and prints it once.
+
+What the source has to emit
+  photon energy                  91.8 eV
+  vacuum Bragg period            6.75 nm
+  power on the wafer             1.07 W
+  power into the illuminator     249 W
+  in-band photons per second     1.69e+19
+  drive laser at 5% in-band     5.0 kW
+  The 5% is a published conversion of drive-laser energy into collected in-band
+  light, not a number this model derives. Collector geometry and the heat it
+  must reject are in FINISH.txt. The droplet and the laser pulse are outside
+  that optical design.
+
+Gate length, same 5 nm sheet, and why the printed edge matters
+  L (nm)    swing (mV/dec)    DIBL (mV/V)
+     10         69.7             49.8
+     12         66.5             36.0
+     14         64.4             25.7
+     16         62.9             18.3
+     18         61.9             13.0
+  Swing only moves a few millivolts across this range. DIBL is the sensitive one:
+  26 mV/V at 14 nm, 50 mV/V at 10 nm, 6.0 mV/V per nanometer.
+  A 3σ dipole edge of 1.7 nm, taken as a gate-length error,
+  is about 10 mV/V of DIBL. The printed edge and the transistor are the same number.
+
+
+========================================================================
+machine_report.txt
+========================================================================
+
+Scanner column, etendue, and stage
+
+Vacuum, from the 10 mbar / 2 m / 30% loss anchor
+  transmission, 1 atm, 5 m          5.77e-40
+  transmission, 10 mbar, 2 m        0.70    (the anchor)
+  air pressure for 99% over 5 m   11.3 Pa
+  At atmospheric pressure the column is opaque. A few tens of pascals of air
+  leave the light intact. The optical path is a vacuum system for that reason.
+
+Etendue the scanner can accept
+  published HVM band             1.0 to 3.3 mm^2 sr
+  slit area at 3.3 mm^2 sr, NA 0.33    9.65 mm^2
+  so a 26 mm slit is              0.37 mm wide in the scan direction
+  plasma radius, 60 deg collector, at the wide end of the band    0.67 mm
+  plasma radius at the narrow end of the band                     0.37 mm
+  radiance of 249 W in 3.3 mm^2 sr          75.4 W/mm^2/sr
+  The plasma is a sub-millimeter source. A larger plasma throws light
+  outside the etendue, and that light never reaches the wafer.
+  Raising NA from 0.33 to 0.55 multiplies etendue by 2.78 at fixed slit area.
+  Holding etendue fixed therefore shrinks the field by 2.78x. A half field
+  only gives 2x, which is why the high-NA tool also squeezes one axis of the pupil.
+
+Stage
+  power on the wafer while exposing     3.58 W
+  scan speed                            0.46 m/s
+  time to cross the 33 mm field         72 ms
+  Speed is power divided by slit length and dose. Slit width cancels.
+
+Time, from the transistor up to one exposed field
+  fanout-of-4 gate          1.90 ps
+  256-cell bitline          10.3 ps
+  sense latch, minimum      0.72 ps
+  1 mm wire, Elmore         29.5 ns
+  one field, this dose      72 ms
+  The gate is picoseconds. The wire is nanoseconds. The exposure of one
+  field is a tenth of a second. Those are the same stack of times, measured
+  in the same unit, which is the quantity the chip and the scanner both move.
+
+
+========================================================================
+CHIP_PROCESS.txt
+========================================================================
+
+Making this chip
+=================
+
+A step stays only when a dimension already computed requires it, or when a
+physical law those dimensions rely on requires it.
+
+The transistor is three silicon sheets, each 5 nm thick, under a gate 14 nm
+long with 0.9 nm electrical oxide thickness. Spacer length is 5 nm at a
+relative permittivity near 4. The suspension gap is 10 nm. NMOS sheet width
+is 22 nm. PMOS is wider by the inverter ratio 1.58. Contacted gate pitch is
+45 nm. Threshold is a work function: 270 mV for logic, 334 mV for the SRAM
+cell. Series resistance is 200 ohm-um NMOS and 250 ohm-um PMOS.
+
+The wire is copper, 12 by 24 nm, spaces 12 nm, vertical gap 12 nm, dielectric
+relative permittivity 2.7, printed at 11 nm half-pitch. Three copper levels
+close the inverter, the SRAM, and the 1 mm wire.
+
+The line starts at quartz. Four raw-material processes make the polysilicon.
+42 chip processes follow. 26 machines are built. 14 masks run on one scanner.
+The wafer is 150 mm, which holds 10 fields of 26 x 33 mm.
+
+The end product is one die: logic inverters, the 6T SRAM, contacts, three
+copper levels, aluminum probe pads. The sacrificial SiGe is gone.
+
+
+RAW SILICON
+-----------
+
+R1. Reduce quartz with carbon in a submerged-arc furnace.
+    Electrode zone near 2000 C. Silicon forms above about 1811 C.
+    For a 7.91 kg charge: 16.9 kg quartz, 6.8 kg carbon, 95 kWh.
+    Machine: arc furnace.
+
+R2. React the metallurgical silicon with hydrogen chloride at 300 C.
+    Si + 3 HCl gives trichlorosilane.
+    Machine: trichlorosilane reactor.
+
+R3. Distill the chlorosilanes.
+    Machine: distillation column.
+
+R4. Deposit polysilicon on rods at 1100 C, wall near 400 C.
+    Rod 1.77 m at 50 mm. About 103 h at 3.4 um/min.
+    Machine: Siemens reactor.
+
+The heat schedule for the chip itself is in MANUFACTURING.txt.
+Oxide and bond anneal are 1000 C. The hydrogen bake is 800 C and happens
+only before the SiGe stack. Epitaxy is 550 C. The SiGe release is 500 C.
+Hafnium oxide is deposited at 300 C for 31 cycles and annealed at 550 C.
+Copper and the low-k dielectric stay at or below 400 C.
+After the inner-spacer etch the wafer enters the epitaxy reactor through a
+load lock, because an 800 C bake would pass the Ge reflow limit.
+
+
+WAFER
+-----
+
+1. Pull a single crystal from the polysilicon.
+   The wafer is 150 mm. The 5 nm sheet has to be one crystal.
+   Machine: crystal puller.
+
+2. Saw and lap the boule into wafers.
+   Machine: wire saw.
+
+3. Grow 25 nm of thermal oxide on the handle.
+   This oxide is the isolation. At 0.7 V the field in 25 nm of oxide is far
+   below oxide breakdown, so a doped well is unnecessary. 25 nm is a process
+   choice, not an electrical-model output.
+   Machine: furnace.
+
+4. Bond the seed wafer to the handle.
+   Machine: bonder.
+
+5. Grind the seed back.
+   Machine: grinder.
+
+6. Polish the seed to a continuous crystal surface.
+   The channel thickness is the later epitaxy, not this polish. The seed only
+   has to be crystal, and thin enough that the ribbon etch reaches the oxide.
+   Machine: polisher.
+
+
+CHANNEL
+-------
+
+7. Clean and leave the silicon hydrogen-terminated.
+   A native oxide makes the epitaxy polycrystalline. The scale-length solution
+   assumes crystal silicon.
+   Machine: wet bench.
+
+8. Grow Si 5 nm, SiGe 10 nm, three times, silicon on top, at 550 C.
+   5 nm is the sheet in the electrostatics. 10 nm of SiGe becomes the gap the
+   gate fills. The sacrificial layer is 30 percent germanium, so the later
+   HCl release removes it and leaves the silicon. Selectivity is about 55 to 1.
+   Machine: epitaxy reactor.
+
+9. Deposit a hardmask.
+   It has to carry a 22 nm width through a stack 35 nm tall.
+   Machine: dielectric CVD.
+
+10. Expose the ribbons.
+    NMOS width 22 nm. PMOS wider by 1.58. Same mask.
+    Machine: resist track and EUV scanner.
+
+11. Etch the stack and stop on the buried oxide. Strip the resist.
+    This sets the sheet width and separates neighbors.
+    Machine: plasma etch, wet bench.
+
+12. Fill between ribbons with oxide.
+    Machine: dielectric CVD.
+
+13. Polish flat.
+    Depth of focus at 13.5 nm and NA 0.55 is lambda/NA^2, about 45 nm.
+    Machine: polisher.
+
+
+GATE
+----
+
+14. Deposit sacrificial amorphous silicon, about 80 nm.
+    Holds the gate length until the real metal exists. The height is a polish
+    margin over the 35 nm stack, a process choice.
+    Machine: dielectric CVD.
+
+15. Expose the gate: a 14 nm line on a 45 nm contacted pitch.
+    Machine: resist track and EUV scanner.
+
+16. Etch the sacrificial gate and strip.
+    This etch is the gate length. A 1.7 nm edge, read as a length error, is
+    about 10 mV/V of DIBL.
+    Machine: plasma etch.
+
+17. Deposit 5 nm of dielectric with relative permittivity near 4 and etch it
+    back off the horizontal surfaces.
+    This is the outer spacer in the capacitance model.
+    Machine: ALD, plasma etch.
+
+18. Recess the SiGe about 5 nm in from the spacer edge.
+    Opens the pocket the inner spacer plugs.
+    Machine: plasma etch.
+
+19. Deposit that dielectric again and etch it back, leaving it only in the
+    pockets.
+    Stops source and drain epitaxy from filling the 10 nm gaps, and holds the
+    sheets after the SiGe is removed. Only a self-limiting film coats a 10 nm
+    cavity.
+    Machine: ALD, plasma etch.
+
+20. Open the NMOS regions.
+    Machine: resist track and EUV scanner.
+
+21. Grow in-situ doped n-type silicon on the sheet ends.
+    This is the 200 ohm-um source plus drain. The doping is set to hit that
+    resistance. The resistance is an input of the current model.
+    Machine: epitaxy reactor.
+
+22. Open the PMOS regions.
+    Machine: resist track and EUV scanner.
+
+23. Grow in-situ doped p-type SiGe on the PMOS sheet ends.
+    This is the 250 ohm-um PMOS resistance.
+    Machine: epitaxy reactor.
+
+24. Fill with oxide.
+    Machine: dielectric CVD.
+
+25. Polish until the sacrificial gate is exposed.
+    Machine: polisher.
+
+26. Remove the sacrificial silicon.
+    Machine: plasma etch.
+
+27. Remove the remaining SiGe with hydrogen chloride at 500 C.
+    Three 5 nm sheets stay suspended across 10 nm gaps, anchored by the inner
+    spacers and the source and drain. Etched from both sides of a 22 nm ribbon,
+    the silicon loss is 0.20 nm. Stop when the gap is clear.
+    Machine: epitaxy reactor, or a dedicated etch chamber on that tool.
+
+28. Form 0.4 nm of chemical oxide, then hafnium oxide in 31 ALD cycles at 300 C.
+    Electrical thickness is 0.4 + 2.6 * 3.9/20 = 0.91 nm, the 0.9 nm EOT.
+    Hafnium oxide permittivity 20 is the process value used in that
+    arithmetic. A directional deposit would miss the underside of each sheet.
+    Machine: wet bench, ALD.
+
+29. Anneal to densify the hafnium oxide.
+    Last hot step. Copper and the low-k dielectric stay cold.
+    Machine: furnace.
+
+30. Deposit the NMOS work-function metal on the oxide.
+    Logic threshold is the fitted 270 mV. The metal is one whose work function
+    sits near the silicon conduction band. Which metal, and any dipole trim,
+    is a process choice that has to land on that voltage.
+    Machine: ALD.
+
+31. Mask the NMOS, etch that metal off the PMOS, deposit the PMOS
+    work-function metal.
+    The metal touching the oxide sets the threshold. On the NMOS the second
+    metal sits on top of the first and does not move the interface. One mask.
+    Machine: resist track, EUV scanner, plasma etch, ALD.
+
+32. On SRAM devices only, add a dipole so the threshold is 334 mV.
+    The SRAM cell was fitted to 1 nA/um. Logic was fitted to 10 nA/um.
+    Machine: resist track, EUV scanner, ALD.
+
+33. Fill the gate with tungsten and polish it back.
+    The work-function films do not carry the gate current.
+    Machine: metal CVD, polisher.
+
+
+CONTACTS AND COPPER
+-------------------
+
+34. Deposit the contact dielectric.
+    Machine: dielectric CVD.
+
+35. Expose and etch contact holes to the source, drain, and gate.
+    Pitch follows the 45 nm contacted gate pitch.
+    Machine: resist track, EUV scanner, plasma etch.
+
+36. Line the hole with titanium and fill it with tungsten. Polish.
+    Copper against silicon eats the junction. The hole is too deep for a
+    directional film to fill. Nickel silicide is left out because it would
+    consume the thin epitaxy.
+    Machine: ALD, metal CVD, polisher.
+
+37. M1. Deposit low-k dielectric of relative permittivity 2.7. Expose the via.
+    Expose the trench. Etch both. Deposit a barrier near 0.5 nm. Sputter a
+    copper seed. Plate. Polish. Cap.
+    The wire model treats the whole 12 by 24 nm as copper. A thick barrier
+    would shrink that copper and raise the resistance already computed, so
+    the barrier is a sub-nanometer film. The cap stops copper diffusion and
+    sits inside the 12 nm vertical gap.
+    Machines: dielectric CVD, track, scanner, etch, ALD, sputter tool,
+    plating cell, polisher.
+
+38. M2. The same loop, orthogonal to M1.
+    A net has to turn. One direction cannot finish the inverter or both the
+    SRAM wordline and the bitline.
+
+39. M3. The same loop.
+    Power and the 1 mm wire. That wire's Elmore delay in this cross-section
+    is 29.5 ns.
+
+40. Deposit aluminum for the probe pads.
+    Machine: sputter tool.
+
+41. Expose and etch the pads.
+    Pads are large and still use the one scanner.
+    Machine: resist track, EUV scanner, plasma etch.
+
+42. Probe.
+    Machine: probe station.
+
+
+MASKS, ALL ON THE ONE SCANNER
+-----------------------------
+
+ 1 ribbon
+ 2 gate
+ 3 NMOS source and drain
+ 4 PMOS source and drain
+ 5 work-function select
+ 6 SRAM threshold dipole
+ 7 contact
+ 8 M1 via
+ 9 M1 trench
+10 M2 via
+11 M2 trench
+12 M3 via
+13 M3 trench
+14 pad
+
+The mask itself is a multilayer mirror, molybdenum and silicon, period
+6.75 nm, with an absorber written at 4x by the e-beam tool. An 11 nm line
+on the wafer is 44 nm on the mask.
+
+
+FINISHED STACK, BOTTOM TO TOP
+-----------------------------
+
+Handle                  silicon
+Isolation               thermal SiO2, 25 nm
+Sheets                  crystal silicon, 3 x 5 nm
+Inner spacer            dielectric, permittivity near 4, 5 nm, at the ends
+Gate dielectric         0.4 nm chemical SiO2 + 2.6 nm HfO2
+NMOS gate interface     low work-function metal, 270 mV logic
+PMOS gate interface     higher work-function metal
+SRAM dipole             SRAM devices only, 334 mV
+Gate fill               tungsten
+NMOS source and drain   phosphorus-doped silicon, 200 ohm-um
+PMOS source and drain   boron-doped SiGe, 250 ohm-um
+Contact                 titanium liner, tungsten fill
+Dielectric              permittivity 2.7 around the copper
+Barrier and cap         sub-nm barrier, thin cap inside the modeled gaps
+Wires                   copper, 12 x 24 nm, three levels
+Pads                    aluminum
+
+
+CONSUMABLES
+-----------
+
+Quartz and carbon            reduced to metallurgical silicon
+Hydrogen chloride            trichlorosilane synthesis, and the SiGe release
+Polysilicon                  the crystal puller charge, and the silicon source gas
+Oxygen                       buried oxide and interfacial oxide
+Germane                      sacrificial SiGe and the PMOS source and drain
+Phosphine and diborane       in-situ doping
+Hydrogen chloride            selective SiGe removal
+Hafnium precursor, oxidant   gate dielectric
+Work-function precursors     both gate interfaces and the SRAM dipole
+Tungsten precursor           gate fill and contacts
+Titanium precursor           contact liner
+Organosilicon precursor      low-k dielectric, oxides, nitrides
+Copper target and bath       the three wire levels
+Aluminum target              pads
+EUV resist and developer     every mask, then stripped
+Molybdenum and silicon       mask multilayer, not left on the wafer
+Mask absorber                on the mask
+Low-expansion mask blank     so absorbed EUV does not shift the pattern
+Dilute HF, oxidizing clean, deionized water
+Halogen etch gases matched to each film
+Argon and nitrogen
+
+Feedstock starts at quartz and carbon. The four raw-material machines above
+turn that into the polysilicon the crystal puller melts.
+
+
+MACHINES TO BUILD
+-----------------
+
+ 1 Arc furnace          quartz and carbon to metallurgical silicon
+ 2 Trichlorosilane reactor   silicon to SiHCl3 at 300 C
+ 3 Distillation column  purify the chlorosilanes
+ 4 Siemens reactor      polysilicon rods at 1100 C
+ 5 Crystal puller       one silicon crystal, 150 mm wafer
+ 6 Wire saw             wafers from the boule
+ 7 Furnace              25 nm oxide at 1000 C for 65 min, bond anneal, 550 C gate anneal
+ 8 Bonder               seed onto the oxidized handle
+ 9 Grinder              seed wafer bulk
+10 Polisher             seed, isolation, gate uncover, contacts, every copper level
+11 Wet bench            pre-epi clean and strips
+12 Epitaxy reactor      550 C stack and source-drain, load lock, 500 C SiGe release
+13 Dielectric CVD       hardmask, oxide fill, low-k at permittivity 2.7, caps
+14 ALD                  spacer, HfO2, work-function metals, liners, sub-nm copper barrier
+15 Plasma etch          Si, SiGe, oxide, nitride, metals. Front-end chambers stay free of copper
+16 EUV scanner NA 0.55  13.5 nm, 249 W into at most 3.3 mm^2 sr, air at or below 11.3 Pa
+                        over a 5 m path for 99 percent transmission, stage 0.46 m/s,
+                        72 ms per field. Source is a module of this machine.
+17 Resist track         coat, bake, develop
+18 Metal CVD            tungsten gates and contacts
+19 Sputter tool         copper seed, aluminum pads, Mo/Si mask blanks. One tool, several targets
+20 Copper plating cell  fill the wires
+21 Ellipsometer         0.9 nm electrical thickness and the 5 nm sheets
+22 CD-SEM               14 nm gates, 11 nm lines, and mask absorber defects
+23 Overlay tool         placement inside the space left after photon noise and resist blur
+24 E-beam mask writer   absorber at 4x
+25 Probe station        land on the finished pads
+26 Actinic mask inspector  13.5 nm inspection of the multilayer, which the CD-SEM cannot see
+
+Vacuum pumps belong to the vacuum tools. They are not separate machines.
+The furnace is one tube. The polisher is one machine.
+
+
+BUILD ORDER
+-----------
+
+First the silicon: arc furnace, trichlorosilane reactor, distillation, Siemens reactor.
+Then the wafer: furnace, puller, saw, bonder, grinder, polisher.
+Then the films whose thicknesses are already numbers: wet bench, epitaxy,
+dielectric CVD, ALD, plasma etch, metal CVD.
+Then patterning, whose optical spec is already computed: sputter tool,
+e-beam writer, scanner, resist track.
+Then copper, then measurement: plating cell, ellipsometer, CD-SEM, overlay,
+actinic inspector, probe.
+
+
+REMOVED
+-------
+
+Ion implanter.
+  Threshold is the work function. Dopants are grown into the source and drain.
+  Isolation is the buried oxide, made by bonding and polishing.
+
+193 nm immersion scanner.
+  Contrast at 11 nm half-pitch on that tool is zero.
+
+Multiple patterning.
+  NA 0.55 prints the pitch in one exposure, contrast 0.78.
+
+Millisecond spike anneal.
+  Source and drain dopants are incorporated during epitaxy.
+
+Nickel silicide.
+  It would consume the thin doped epitaxy. The contact is titanium on that epitaxy.
+
+Pellicle.
+  It took 20 percent of the dose. The minimum column uses a clean mask.
+
+Metal levels above M3.
+  The inverter, the SRAM, and the 1 mm wire close in three copper levels.
+
+Well lithography and well doping.
+  The ribbon etch stops on oxide, so the two device types do not share a body.
+
+A second lithography tool for the coarse masks.
+  Pads and region masks still run on the one EUV scanner.
+
+A separate droplet-generator light source.
+  The scanner includes one source module fixed by wavelength, 249 W, and
+  3.3 mm^2 sr. The collector geometry is in FINISH.txt.
+
+
+========================================================================
+MANUFACTURING.txt
+========================================================================
+
+Manufacturing, from quartz to the die
+
+Wafer and lot
+  wafer diameter                 150 mm
+  fields of 26 x 33 mm on one wafer   10
+  crystal body for 25 wafers     120.0 mm, 4.94 kg
+  crucible diameter              450 mm
+  polysilicon charge             7.91 kg
+
+Raw silicon
+  quartz for that charge         16.91 kg
+  carbon for that charge         6.76 kg
+  reaction enthalpy              53.7 kWh
+  furnace electricity at 12 kWh/kg  94.9 kWh
+  The electrode zone is near 2000 C. Silicon leaves the furnace above 1811 C.
+
+Siemens rods
+  finished rod length            1.77 m at 50 mm diameter
+  growth time at 3.4 um/min      103 h
+  radiation from the finished rod 37.0 kW
+  The 3.4 um/min rate is a laboratory measurement at 1100 C. The reactor
+  is designed to hold 1100 C on the rod and about 400 C on the wall.
+
+Crystal puller
+  body pull at 1 mm/min          120 min
+  melt-surface radiation         21.9 kW
+  heater sized at twice that     43.8 kW
+  Argon atmosphere, 10 to 200 mbar. Crystal and crucible rotate in opposite directions.
+
+Heat treatments
+  2000 C  Carbothermic reduction
+           batch, until the charge is reduced
+           Silicon forms above about 1811 C. The electrode zone is held near 2000 C.
+   300 C  Trichlorosilane synthesis
+           continuous fluidized bed
+           Si + 3 HCl -> SiHCl3. The published synthesis temperature is 300 C.
+  1100 C  Siemens deposition
+           see the rod growth time
+           Rod at 1100 C, wall near 400 C. Above 1150 C the deposit grows dendrites.
+  1414 C  Crystal pull
+           see the body pull time
+           Silicon melts at 1414 C. Quartz softens there, so the crucible sits in graphite.
+  1000 C  Buried oxide
+           65 min
+           25 nm dry oxide. 1000 C keeps the time near an hour and the 1 C sensitivity under 0.3 nm.
+  1000 C  Bond anneal
+           2 h, nitrogen
+           Si(100) on oxide reaches grind strength only above about 1000 C. Done before the stack exists.
+   800 C  Pre-epitaxy hydrogen bake
+           2 min, 1 to 10 Torr hydrogen
+           Native oxide leaves the seed. Used once, before any SiGe is grown. An 800 C bake after the stack would pass the Ge reflow limit.
+   550 C  Stack and source-drain epitaxy
+           set by the film thickness and the measured growth rate
+           SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that.
+   500 C  SiGe release
+           stopped when the gap is clear
+           HCl removes SiGe and leaves silicon. 500 C is the published selective-etch temperature for this stack.
+   300 C  Hafnium oxide ALD
+           31 cycles
+           0.088 nm/cycle. Deposit 2.73 nm so a 6 percent anneal shrink lands near 2.56 nm.
+   550 C  Hafnium oxide anneal
+           60 s, nitrogen
+           Densifies the film. Above 600 C the interfacial oxide grows and the 0.9 nm electrical thickness is lost.
+   400 C  Low-k cure and every later heat
+           cure of each dielectric level
+           Copper and the SiCOH dielectric are held at or below 400 C.
+
+Oxidation time versus temperature, 25 nm dry oxide
+  900 C    415.3 min
+  950 C    148.3 min
+  1000 C     65.2 min
+  1050 C     34.5 min
+  thickness move per 1 C at 1000 C    0.26 nm
+  Deal-Grove under-predicts oxide thinner than about 30 nm. The times above
+  use the thin-oxide rate constants, not the 1965 thick-oxide table.
+
+Gate dielectric
+  chemical oxide                 0.4 nm
+  hafnium oxide cycles           31
+  as deposited                   2.73 nm
+  after 6 percent shrink         2.56 nm
+  electrical thickness           0.90 nm
+
+SiGe release
+  sacrificial composition        Si with 30 percent Ge
+  blanket selectivity vs Si      55
+  silicon lost on a 22 nm ribbon 0.20 nm, etched from both sides
+  blanket time for that half-width 8.0 min
+  The lateral rate is lower than the blanket rate, so the tool stops on
+  a clearance measurement. The silicon loss follows the selectivity.
+
+Polish
+  oxide removal at 20 kPa, 0.8 m/s   96 nm/min
+  Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.
+  Later polishes stop inside the 45 nm focus budget.
+
+Machines added for the raw-material start
+  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor
+  The earlier chip machines stay. The line is 26 machines, including the actinic inspector.
+
+Scanner envelope
+  optical path                   5 m, folded inside the vacuum vessel
+  column pressure                11.3 Pa of air, or lower
+  wafer stage speed              0.46 m/s
+  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  The collector is an ellipsoid. One focus is the plasma, the other is that flange.
+  Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.
+  The actinic mask inspector is machine 26.
+
+
+========================================================================
+FINISH.txt
+========================================================================
+
+Source optics and the remaining edge budget
+
+The line has no pellicle, so the source power is lower than the earlier pellicle budget.
+  power at intermediate focus     248.7 W
+  photons per second at that focus 1.69e+19
+  drive laser at 5 percent         5.0 kW
+  collector reflectivity           0.68
+  in-band power into the collector 365.7 W
+  heat the collector must reject   117.0 W
+
+Collector, an ellipsoid
+  half-angle                       60 deg
+  focus separation                 500 mm
+  vertex standoff from the plasma  120 mm
+  semi-axes a, b                   370.0 mm, 272.8 mm
+  rim radius                       130.3 mm
+  Lambertian share inside the cone 0.75
+  plasma radius that fills 3.3 mm^2 sr  0.67 mm
+  One focus is the plasma. The other focus is the scanner flange.
+  The droplet and the drive-laser pulse are not part of this geometry.
+  coolant for 117.0 W at a 5 K rise  0.34 L/min of water
+
+Scanner vacuum, from the STEP vessel
+  inner volume                     0.885 m^3
+  air pressure for 99 percent      11.3 Pa
+  ideal pump, 10 min               13.4 L/s
+  ideal pump, 30 min               4.5 L/s
+  Outgassing is extra. These speeds are lower bounds.
+
+Edge budget, NA 0.55, with Gaussian resist blur
+  sigma (nm)   NILS    1-sigma edge (nm)   space left (nm)
+       0.0    2.51         0.44           8.37
+       1.0    2.41         0.46           8.26
+       2.0    2.11         0.52           7.87
+       3.0    1.63         0.67           6.96
+       4.0    1.19         0.92           5.46
+       5.0    0.82         1.34           2.97
+  3-sigma overlay plus resist blur must stay inside this remainder.
+  Space left is 11 nm minus both 3-sigma photon edges after that blur.
+  Overlay has to fit in the space that remains.
+  That remainder is the 3-sigma overlay allowance after the blur in that row.
+  An actinic inspection at 13.5 nm sees multilayer defects the CD-SEM misses.
+
+Line count
+  26 machines. The added machine is the actinic mask inspector.
+
+
+========================================================================
+design_report.txt
+========================================================================
+
+Frontier inverter design point
+Wide-sheet double-gate electrostatics (Taur scale length) + virtual-source current.
+Sidewall wrap is omitted, so short-channel control is slightly pessimistic.
+
+Geometry
+  sheets              3
+  sheet thickness     5.00 nm
+  EOT                 0.90 nm
+  gate length         14.00 nm
+  NMOS sheet width    22.00 nm
+  PMOS sheet width    34.66 nm   (Wp/Wn = 1.58)
+  NMOS Weff           162.0 nm
+  scale length        9.50 nm
+  L / lambda          1.47    (rule of thumb: keep this above ~1.5)
+  confinement E1      16.4 meV   (infinite well, m* = 0.916 m0, upper bound, not added to Vt)
+
+Electrostatics at Vds = 0.70 V
+  coupling dpsi/dVg   0.925
+  swing, 25 C         64.4 mV/dec
+  swing, 85 C         76.8 mV/dec
+  DIBL                25.7 mV/V
+  Vt0 (low Vds)       269.7 mV    set so Ioff = 10 nA/um at 25 C
+
+Current
+  NMOS Ion            991.7 uA/um     (0.99 mA/um)
+  NMOS Ioff 25 C      10.00 nA/um
+  NMOS Ioff 85 C      51.48 nA/um
+  PMOS Ion            695.4 uA/um     (0.70 mA/um)
+  PMOS Ioff 25 C      6.83 nA/um
+  Ion/Ioff NMOS       99168
+
+Capacitance
+  NMOS channel        0.0580 fF
+  NMOS gate           0.0758 fF
+  PMOS gate           0.1125 fF
+  inverter input      0.1883 fF
+  inverter self-load  0.0744 fF
+
+Delay, step input, average-current (CV/2)/Iavg
+  FO1 fall/rise/avg   0.60 ps / 0.60 ps / 0.60 ps
+  FO4 fall/rise/avg   1.90 ps / 1.90 ps / 1.90 ps
+  logical-effort tau  0.43 ps
+  inverter p          0.40
+  FO4 + 2 um wire     2.44 ps    (wire C = 0.2391 fF)
+  FO4 energy CV^2     0.405 fJ
+
+Local wire, 12 nm x 24 nm copper, 12 nm space, eps_r = 2.7
+  resistivity         18.73 uohm.cm   (bulk copper is 1.68)
+  R, C of 2 um        1301 ohm, 0.2391 fF
+  Elmore of 2 um      0.12 ps
+  Elmore of 1 mm      29.54 ns
+  length where wire Elmore equals FO4    8 um
+
+Cell, before place-and-route inflation
+  contacted gate pitch  45 nm
+  inverter footprint    3 CPP x 5 tracks = 135 nm x 120 nm
+  area                  0.0162 um^2
+  transistor density    123 MTr/mm^2   (2 devices / cell, 100% utilization)
+  period, 40 FO4 path   75.8 ps   (13.19 GHz)
+  power at that clock   10.48 W/mm^2 = 1048 W/cm^2
+  (activity 0.05, every device pays FO1 CV^2)
+  power at 4 GHz, activity 0.01    64 W/cm^2
+
+Lithography asked to print this cell
+  Metal pitch is an equal line/space. Gate pitch is not: the gate is a
+  14 nm line on a 45 nm pitch, which is an easier image than
+  equal lines and spaces at the gate length.
+  metal half-pitch   11.0 nm
+    193 nm immersion   k1=0.077   contrast=0.00
+    EUV NA 0.33        k1=0.269   contrast=0.00
+    EUV NA 0.55        k1=0.448   contrast=0.78
+  half the gate pitch 22.5 nm
+    193 nm immersion   k1=0.157   contrast=0.00
+    EUV NA 0.33        k1=0.550   contrast=0.93
+    EUV NA 0.55        k1=0.917   contrast=0.96
+
+Single-exposure reading: k1 below ~0.25 has no image. Contrast near 0 means the
+first orders missed a conventional sigma=0.7 pupil. Off-axis illumination and
+multiple patterning are how a scanner prints past that cliff; they are not in this contrast yet.
+
+
+========================================================================
+sram_euv_report.txt
+========================================================================
+
+6T SRAM, dipole illuminator, 13.5 nm photon budget
+
+Bitcell devices, 3 nanosheets, Ioff target 1 nA/um
+  Vt0                 334.1 mV
+  PU : PG : PD width  12 : 18 : 26 nm
+  supply              0.70 V
+
+Margins at 0.70 V
+  inverter trip       325 mV
+  read bump           125 mV
+  read margin         200 mV    (trip minus bump)
+  write level         128 mV
+  write margin        197 mV    (trip minus the level the '1' is pulled to)
+  hold SNM            270 mV
+  read SNM            121 mV
+  still good down to  0.40 V
+    at that supply, read margin 141 mV, write margin 125 mV, read SNM 64 mV
+
+Pelgrom mismatch, A_vt = 1 mV·um
+  σ Vt pull-down    19.6 mV
+  σ Vt pass-gate    22.8 mV
+  σ Vt pull-up      26.5 mV
+  6σ of PD and PG     180 mV    (root-sum-square, the read-bump corner)
+  read margin / 6σ    1.11
+  supply where read margin still covers 6σ    0.60 V
+  The butterfly is still bistable below that. Mismatch is what runs out first.
+
+Layout rule deck
+  width               112.5 nm    (2 gate pitches plus a shared gate cut)
+  NMOS ribbon         26.0 nm
+  PMOS ribbon         12.0 nm
+  well gap            40.0 nm
+  shared rail         24.0 nm
+  epi extension       20.0 nm
+  height              122.0 nm
+  area                0.0137 um^2
+  array density       72.9 Mb/mm^2
+  A published high-density 6T at this generation is about 0.021 um^2.
+  The difference is contact enclosure and gate-cut detail this deck does not draw.
+
+Bitline, 256 cells, 100 mV sense
+  capacitance         8.01 fF
+  read current        78.0 uA
+  develop time        10.3 ps
+  Capacitance is the pass-gate drain plus one cell of bitline wire. A real column adds contacts and neighbor coupling, so this time is a lower bound.
+
+Illuminator at the 11 nm metal half-pitch
+  conventional σ=0.7          contrast 0.00
+  dipole σ_center=0.88  pole radius 0.12
+    best focus                contrast 0.61
+    40 nm defocus             contrast 0.60
+  EUV NA 0.55, conventional   contrast 0.78
+  The dipole puts the 0 and +1 orders on opposite sides of the pupil, at nearly equal radius,
+  so a few tens of nanometers of defocus barely moves the contrast. What it spends is
+  orientation: a line running the other way still sees the conventional source and has no image.
+
+13.5 nm photons
+  photon energy        91.8 eV
+  vacuum Bragg period  6.75 nm    (Mo/Si pairs are built near this)
+  dose                 30 mJ/cm^2
+  absorbed in one pitch square, 15% absorption    1480 photons
+  absorbed in an 11 nm x 3 nm edge                101 photons
+  shot noise at that edge, σ/N                    0.100
+
+Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
+  mirrors in the path   11    (6 projection + 4 illuminator + the mask)
+  transmission          0.0144    (0.68 per mirror, no pellicle)
+  power at the wafer    1.07 W
+  power the source must deliver before those mirrors    249 W
+  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  geometry and the heat it rejects are in FINISH.txt.
+

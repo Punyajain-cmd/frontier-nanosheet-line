@@ -1,0 +1,14 @@
+---
+license: cc-by-4.0
+pretty_name: Frontier nanosheet line
+---
+
+# Frontier nanosheet chip, EUV scanner, and quartz-to-die line
+
+Computed design of a 3-sheet nanosheet chip, the NA 0.55 scanner that prints its 11 nm metal, and the 26-machine line from quartz to a probed die.
+
+- Paper: `paper/frontier_nanosheet_line.pdf`
+- Closing report: `output/PROJECT.txt`
+- Source: `frontier/`
+
+The 5 percent in-band conversion is an input. The droplet and the drive-laser pulse are outside the optical design.

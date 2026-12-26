@@ -1,0 +1,110 @@
+"""Write the closing project document and a zip of every project file.
+
+    python -m frontier.project_pack
+"""
+
+from __future__ import annotations
+
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "output"
+ZIP_PATH = ROOT / "output" / "Chips_project.zip"
+
+REPORTS = [
+    OUTPUT / "COMPLETE_REPORT.txt",
+    OUTPUT / "machine_report.txt",
+    OUTPUT / "CHIP_PROCESS.txt",
+    OUTPUT / "MANUFACTURING.txt",
+    OUTPUT / "FINISH.txt",
+    OUTPUT / "design_report.txt",
+    OUTPUT / "sram_euv_report.txt",
+]
+
+
+def project_files() -> list[Path]:
+    files = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        if "__pycache__" in path.parts:
+            continue
+        if "tmp" in path.parts:
+            continue
+        if path == ZIP_PATH:
+            continue
+        if path.name == "A Time Scaling Theory for Multi-Layer.pdf":
+            continue
+        files.append(path)
+    return sorted(files)
+
+
+def build_project_text(files: list[Path]) -> str:
+    lines = [
+        "Chips project, from the transistor to the die",
+        "=============================================",
+        "",
+        "This document closes the work. The chip is a 3-sheet nanosheet at 0.70 V.",
+        "The printer is one EUV scanner at NA 0.55. The line starts at quartz and",
+        "ends at a probed die. 26 machines. Each machine has an editable STEP file.",
+        "",
+        "Closing numbers",
+        "  gate length                 14 nm",
+        "  sheet                       3 x 5 nm",
+        "  electrical oxide            0.90 nm",
+        "  logic threshold             270 mV",
+        "  SRAM threshold              334 mV",
+        "  fanout-of-4                 1.90 ps",
+        "  metal half-pitch            11 nm, printed by NA 0.55, contrast 0.78",
+        "  scanner                     249 W at intermediate focus, 0.46 m/s, 72 ms per field",
+        "  column                      11.3 Pa of air for 99 percent transmission over 5 m",
+        "  wafer                       150 mm, 10 fields",
+        "  oxide                       25 nm, 1000 C, 65 min",
+        "  hafnium oxide               31 cycles at 300 C, anneal 550 C, 0.90 nm electrical",
+        "",
+        "Closed since the last package",
+        "  No pellicle. Intermediate-focus power is 249 W. Drive laser at 5 percent is 5.0 kW.",
+        "  The collector is an ellipsoid: rim radius 130 mm, plasma radius 0.67 mm.",
+        "  The collector absorbs about 117 W of in-band light and must reject that heat.",
+        "  Dipole photon noise leaves 7.55 nm of the 11 nm space. NA 0.55 with blur",
+        "  is swept in FINISH.txt. Overlay has to fit in the space that remains.",
+        "  Machine 26 is the actinic mask inspector.",
+        "  The STEP models are the sized machine bodies. They are editable solids.",
+        "  They are not shop drawings of every valve, fastener, and cable.",
+        "  The droplet and the drive-laser pulse stay outside the optical design.",
+        "  The 5 percent conversion stays an input.",
+        "",
+        "Files",
+    ]
+    for path in files:
+        lines.append(f"  {path.relative_to(ROOT).as_posix()}")
+    lines.append("")
+    for report in REPORTS:
+        lines.append("")
+        lines.append("=" * 72)
+        lines.append(report.name)
+        lines.append("=" * 72)
+        lines.append("")
+        lines.append(report.read_text(encoding="utf-8").rstrip())
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    files = project_files()
+    project = OUTPUT / "PROJECT.txt"
+    project.write_text(build_project_text(files), encoding="utf-8")
+    files = project_files()
+    if ZIP_PATH.exists():
+        ZIP_PATH.unlink()
+    with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(ROOT).as_posix())
+    print(f"wrote {project}")
+    print(f"wrote {ZIP_PATH}")
+    print(f"{len(files)} files")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,215 @@
+Frontier chip and the scanner that prints it
+All numbers come from frontier/electrostatics.py through frontier/close.py.
+Wide-sheet electrostatics, virtual-source current, scalar partially coherent imaging.
+
+Frontier inverter design point
+Wide-sheet double-gate electrostatics (Taur scale length) + virtual-source current.
+Sidewall wrap is omitted, so short-channel control is slightly pessimistic.
+
+Geometry
+  sheets              3
+  sheet thickness     5.00 nm
+  EOT                 0.90 nm
+  gate length         14.00 nm
+  NMOS sheet width    22.00 nm
+  PMOS sheet width    34.66 nm   (Wp/Wn = 1.58)
+  NMOS Weff           162.0 nm
+  scale length        9.50 nm
+  L / lambda          1.47    (rule of thumb: keep this above ~1.5)
+  confinement E1      16.4 meV   (infinite well, m* = 0.916 m0, upper bound, not added to Vt)
+
+Electrostatics at Vds = 0.70 V
+  coupling dpsi/dVg   0.925
+  swing, 25 C         64.4 mV/dec
+  swing, 85 C         76.8 mV/dec
+  DIBL                25.7 mV/V
+  Vt0 (low Vds)       269.7 mV    set so Ioff = 10 nA/um at 25 C
+
+Current
+  NMOS Ion            991.7 uA/um     (0.99 mA/um)
+  NMOS Ioff 25 C      10.00 nA/um
+  NMOS Ioff 85 C      51.48 nA/um
+  PMOS Ion            695.4 uA/um     (0.70 mA/um)
+  PMOS Ioff 25 C      6.83 nA/um
+  Ion/Ioff NMOS       99168
+
+Capacitance
+  NMOS channel        0.0580 fF
+  NMOS gate           0.0758 fF
+  PMOS gate           0.1125 fF
+  inverter input      0.1883 fF
+  inverter self-load  0.0744 fF
+
+Delay, step input, average-current (CV/2)/Iavg
+  FO1 fall/rise/avg   0.60 ps / 0.60 ps / 0.60 ps
+  FO4 fall/rise/avg   1.90 ps / 1.90 ps / 1.90 ps
+  logical-effort tau  0.43 ps
+  inverter p          0.40
+  FO4 + 2 um wire     2.44 ps    (wire C = 0.2391 fF)
+  FO4 energy CV^2     0.405 fJ
+
+Local wire, 12 nm x 24 nm copper, 12 nm space, eps_r = 2.7
+  resistivity         18.73 uohm.cm   (bulk copper is 1.68)
+  R, C of 2 um        1301 ohm, 0.2391 fF
+  Elmore of 2 um      0.12 ps
+  Elmore of 1 mm      29.54 ns
+  length where wire Elmore equals FO4    8 um
+
+Cell, before place-and-route inflation
+  contacted gate pitch  45 nm
+  inverter footprint    3 CPP x 5 tracks = 135 nm x 120 nm
+  area                  0.0162 um^2
+  transistor density    123 MTr/mm^2   (2 devices / cell, 100% utilization)
+  period, 40 FO4 path   75.8 ps   (13.19 GHz)
+  power at that clock   10.48 W/mm^2 = 1048 W/cm^2
+  (activity 0.05, every device pays FO1 CV^2)
+  power at 4 GHz, activity 0.01    64 W/cm^2
+
+Lithography asked to print this cell
+  Metal pitch is an equal line/space. Gate pitch is not: the gate is a
+  14 nm line on a 45 nm pitch, which is an easier image than
+  equal lines and spaces at the gate length.
+  metal half-pitch   11.0 nm
+    193 nm immersion   k1=0.077   contrast=0.00
+    EUV NA 0.33        k1=0.269   contrast=0.00
+    EUV NA 0.55        k1=0.448   contrast=0.78
+  half the gate pitch 22.5 nm
+    193 nm immersion   k1=0.157   contrast=0.00
+    EUV NA 0.33        k1=0.550   contrast=0.93
+    EUV NA 0.55        k1=0.917   contrast=0.96
+
+Single-exposure reading: k1 below ~0.25 has no image. Contrast near 0 means the
+first orders missed a conventional sigma=0.7 pupil. Off-axis illumination and
+multiple patterning are how a scanner prints past that cliff; they are not in this contrast yet.
+
+6T SRAM, dipole illuminator, 13.5 nm photon budget
+
+Bitcell devices, 3 nanosheets, Ioff target 1 nA/um
+  Vt0                 334.1 mV
+  PU : PG : PD width  12 : 18 : 26 nm
+  supply              0.70 V
+
+Margins at 0.70 V
+  inverter trip       325 mV
+  read bump           125 mV
+  read margin         200 mV    (trip minus bump)
+  write level         128 mV
+  write margin        197 mV    (trip minus the level the '1' is pulled to)
+  hold SNM            270 mV
+  read SNM            121 mV
+  still good down to  0.40 V
+    at that supply, read margin 141 mV, write margin 125 mV, read SNM 64 mV
+
+Pelgrom mismatch, A_vt = 1 mV·um
+  σ Vt pull-down    19.6 mV
+  σ Vt pass-gate    22.8 mV
+  σ Vt pull-up      26.5 mV
+  6σ of PD and PG     180 mV    (root-sum-square, the read-bump corner)
+  read margin / 6σ    1.11
+  supply where read margin still covers 6σ    0.60 V
+  The butterfly is still bistable below that. Mismatch is what runs out first.
+
+Layout rule deck
+  width               112.5 nm    (2 gate pitches plus a shared gate cut)
+  NMOS ribbon         26.0 nm
+  PMOS ribbon         12.0 nm
+  well gap            40.0 nm
+  shared rail         24.0 nm
+  epi extension       20.0 nm
+  height              122.0 nm
+  area                0.0137 um^2
+  array density       72.9 Mb/mm^2
+  A published high-density 6T at this generation is about 0.021 um^2.
+  The difference is contact enclosure and gate-cut detail this deck does not draw.
+
+Bitline, 256 cells, 100 mV sense
+  capacitance         8.01 fF
+  read current        78.0 uA
+  develop time        10.3 ps
+  Capacitance is the pass-gate drain plus one cell of bitline wire. A real column adds contacts and neighbor coupling, so this time is a lower bound.
+
+Illuminator at the 11 nm metal half-pitch
+  conventional σ=0.7          contrast 0.00
+  dipole σ_center=0.88  pole radius 0.12
+    best focus                contrast 0.61
+    40 nm defocus             contrast 0.60
+  EUV NA 0.55, conventional   contrast 0.78
+  The dipole puts the 0 and +1 orders on opposite sides of the pupil, at nearly equal radius,
+  so a few tens of nanometers of defocus barely moves the contrast. What it spends is
+  orientation: a line running the other way still sees the conventional source and has no image.
+
+13.5 nm photons
+  photon energy        91.8 eV
+  vacuum Bragg period  6.75 nm    (Mo/Si pairs are built near this)
+  dose                 30 mJ/cm^2
+  absorbed in one pitch square, 15% absorption    1480 photons
+  absorbed in an 11 nm x 3 nm edge                101 photons
+  shot noise at that edge, σ/N                    0.100
+
+Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
+  mirrors in the path   11    (6 projection + 4 illuminator + the mask)
+  transmission          0.0144    (0.68 per mirror, no pellicle)
+  power at the wafer    1.07 W
+  power the source must deliver before those mirrors    249 W
+  At 5 percent in-band conversion the drive laser is 5.0 kW. The collector
+  geometry and the heat it rejects are in FINISH.txt.
+
+Closing the loop: sense latch, printed edge, gate length
+
+Sense latch, signal = 100 mV
+  minimum-width offset, 1σ     19.3 mV
+  minimum-width 6σ             116 mV
+  sized sheet width, N / P     34 / 54 nm
+  sized offset, 1σ             15.8 mV
+  sized 6σ                     95 mV
+  clears 6σ at 100 mV          True
+  regeneration time constant   0.38 ps
+  time to grow 100 mV to Vdd   0.7 ps
+  Wp/Wn held at the inverter   1.58
+  A minimum latch's 6σ offset is larger than the 100 mV the bitline developed,
+  so the latch devices are widened until the signal clears 6σ. Widening also
+  raises capacitance, which is already inside the regeneration time above.
+
+Printed edge at 11 nm half-pitch, 30 mJ/cm^2, 15% of the photons absorbed
+  photons in an 11 nm x 3 nm edge    101
+  relative shot noise                0.100
+  NILS, conventional 0.33            0.00
+  NILS, dipole 0.33                  1.91
+  NILS, conventional 0.55            2.46
+  1σ edge placement, conventional    no image
+  1σ edge placement, dipole          0.57 nm
+  1σ edge placement, high-NA         0.45 nm
+  contrast, dipole / high-NA         0.61 / 0.78
+  Edge placement is half-pitch × (σI/I) / NILS. It is the optical photon floor.
+  3σ dipole edge, one side           1.72 nm
+  both sides of one 11 nm space      3.45 nm
+  space remaining before the lines touch    7.55 nm
+  The photon floor fits. Resist blur and overlay share the space that remains.
+  The blur sweep is in FINISH.txt. A conventional 0.33 pupil has no
+  image here at all, so it has no edge to place.
+  Both line directions need their own dipole exposure. That layer is printed
+  twice, or the tool steps up to 0.55 NA and prints it once.
+
+What the source has to emit
+  photon energy                  91.8 eV
+  vacuum Bragg period            6.75 nm
+  power on the wafer             1.07 W
+  power into the illuminator     249 W
+  in-band photons per second     1.69e+19
+  drive laser at 5% in-band     5.0 kW
+  The 5% is a published conversion of drive-laser energy into collected in-band
+  light, not a number this model derives. Collector geometry and the heat it
+  must reject are in FINISH.txt. The droplet and the laser pulse are outside
+  that optical design.
+
+Gate length, same 5 nm sheet, and why the printed edge matters
+  L (nm)    swing (mV/dec)    DIBL (mV/V)
+     10         69.7             49.8
+     12         66.5             36.0
+     14         64.4             25.7
+     16         62.9             18.3
+     18         61.9             13.0
+  Swing only moves a few millivolts across this range. DIBL is the sensitive one:
+  26 mV/V at 14 nm, 50 mV/V at 10 nm, 6.0 mV/V per nanometer.
+  A 3σ dipole edge of 1.7 nm, taken as a gate-length error,
+  is about 10 mV/V of DIBL. The printed edge and the transistor are the same number.

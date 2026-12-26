@@ -1,0 +1,306 @@
+"""Build the machine solids in FreeCAD and export editable STEP files.
+
+Run with:
+    "C:\\Program Files\\FreeCAD 1.0\\bin\\freecadcmd.exe" cad\\freecad_build.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import FreeCAD
+import Part
+
+from frontier.manufacture import WAFER_DIAMETER_MM, crystal_plan, siemens_plan
+from frontier.source import ellipsoid, rim_radius_m
+
+OUT = ROOT / "output" / "cad"
+WAFER_R = WAFER_DIAMETER_MM / 2.0
+
+
+def box(name, x, y, z, dx, dy, dz):
+    shape = Part.makeBox(dx, dy, dz, FreeCAD.Vector(x, y, z))
+    return name, shape
+
+
+def cyl(name, x, y, z, radius, height, axis="z"):
+    direction = {"z": FreeCAD.Vector(0, 0, 1), "y": FreeCAD.Vector(0, 1, 0), "x": FreeCAD.Vector(1, 0, 0)}[axis]
+    shape = Part.makeCylinder(radius, height, FreeCAD.Vector(x, y, z), direction)
+    return name, shape
+
+
+def shell_box(name, x, y, z, dx, dy, dz, wall):
+    outer = Part.makeBox(dx, dy, dz, FreeCAD.Vector(x, y, z))
+    inner = Part.makeBox(
+        dx - 2 * wall,
+        dy - 2 * wall,
+        dz - 2 * wall,
+        FreeCAD.Vector(x + wall, y + wall, z + wall),
+    )
+    return name, outer.cut(inner)
+
+
+def tube(name, x, y, z, r_outer, r_inner, height):
+    outer = Part.makeCylinder(r_outer, height, FreeCAD.Vector(x, y, z))
+    inner = Part.makeCylinder(r_inner, height + 2.0, FreeCAD.Vector(x, y, z - 1.0))
+    return name, outer.cut(inner)
+
+
+def export(name, parts):
+    doc = FreeCAD.newDocument(name)
+    objects = []
+    for part_name, shape in parts:
+        obj = doc.addObject("Part::Feature", part_name)
+        obj.Shape = shape
+        objects.append(obj)
+    doc.recompute()
+    path = OUT / f"{name}.step"
+    Part.export(objects, str(path))
+    FreeCAD.closeDocument(doc.Name)
+    print(f"wrote {path} ({len(objects)} solids)")
+
+
+def _ellipsoid_shell(a, b, thickness):
+    outer = Part.makeSphere(b)
+    scale = FreeCAD.Matrix()
+    scale.A33 = a / b
+    outer = outer.transformGeometry(scale)
+    inner_b = b - thickness
+    inner_a = a - thickness
+    inner = Part.makeSphere(inner_b)
+    inner_scale = FreeCAD.Matrix()
+    inner_scale.A33 = inner_a / inner_b
+    inner = inner.transformGeometry(inner_scale)
+    return outer.cut(inner)
+
+
+def _collector():
+    shape = ellipsoid()
+    a = shape["a"] * 1000.0
+    b = shape["b"] * 1000.0
+    c = shape["c"] * 1000.0
+    shell = _ellipsoid_shell(a, b, 8.0)
+    shell.translate(FreeCAD.Vector(0, 0, c))
+    # Keep the bowl behind the plasma. Plasma focus is z = 0.
+    cutter = Part.makeBox(2 * a, 2 * a, 2 * a, FreeCAD.Vector(-a, -a, 0))
+    bowl = shell.cut(cutter)
+    jacket = _ellipsoid_shell(a + 12.0, b + 12.0, 6.0)
+    jacket.translate(FreeCAD.Vector(0, 0, c))
+    jacket = jacket.cut(cutter)
+    rim = rim_radius_m() * 1000.0
+    return [
+        ("collector", bowl),
+        ("cooling_jacket", jacket),
+        cyl("rim_aperture", 0, 0, 0, rim, 8),
+        cyl("plasma_focus", 0, 0, -0.67, 0.67, 1.34),
+        cyl("intermediate_focus", 0, 0, 2 * c, 20, 8),
+    ]
+
+
+def machines():
+    crystal = crystal_plan()
+    siemens = siemens_plan(crystal["charge_kg"])
+    leg = siemens["length_m"] * 1000.0 / 2.0
+    crucible_r = crystal["crucible_mm"] / 2.0
+    return {
+        "arc_furnace": [
+            tube("shell", 0, 0, 0, 280, 220, 700),
+            cyl("hearth", 0, 0, 40, 200, 80),
+            cyl("electrode_1", -70, 0, 400, 25, 500),
+            cyl("electrode_2", 0, 0, 400, 25, 500),
+            cyl("electrode_3", 70, 0, 400, 25, 500),
+            box("tap", 200, -40, 40, 120, 80, 60),
+        ],
+        "tcs_reactor": [
+            tube("fluidized_bed", 0, 0, 0, 160, 140, 900),
+            cyl("distributor", 0, 0, 40, 140, 20),
+            cyl("gas_inlet", 0, 0, -80, 30, 80),
+            cyl("gas_outlet", 0, 0, 900, 40, 80),
+        ],
+        "distillation_column": [
+            tube("column", 0, 0, 0, 80, 70, 2400),
+            cyl("reboiler", 0, 0, -300, 120, 300),
+            cyl("condenser", 0, 0, 2400, 100, 250),
+            box("feed", 80, -20, 800, 160, 40, 40),
+        ],
+        "siemens_reactor": [
+            tube("bell", 0, 0, 0, 220, 200, leg + 250),
+            cyl("baseplate", 0, 0, -30, 240, 30),
+            cyl("rod_leg_a", -40, 0, 40, 25, leg),
+            cyl("rod_leg_b", 40, 0, 40, 25, leg),
+            box("rod_bridge", -40, -25, 40 + leg, 80, 50, 50),
+            cyl("electrode_a", -40, 0, -30, 12, 70),
+            cyl("electrode_b", 40, 0, -30, 12, 70),
+        ],
+        "crystal_puller": [
+            tube("chamber", 0, 0, 0, 280, 260, 1400),
+            cyl("crucible", 0, 0, 80, crucible_r, 180),
+            tube("graphite_heater", 0, 0, 60, crucible_r + 25, crucible_r + 8, 220),
+            cyl("pull_rod", 0, 0, 700, 8, 600),
+            cyl("seed", 0, 0, 640, 2.5, 60),
+        ],
+        "wire_saw": [
+            box("frame", 0, 0, 0, 700, 400, 40),
+            cyl("guide_left", 80, 200, 40, 30, 180),
+            cyl("guide_right", 620, 200, 40, 30, 180),
+            box("wire", 80, 196, 200, 540, 8, 2),
+            box("crystal_mount", 280, 140, 40, 140, 120, 40),
+        ],
+        "oxidation_furnace": [
+            tube("quartz_tube", 0, 0, 0, 95, 85, 900),
+            tube("heater", 0, 0, 200, 130, 100, 500),
+            box("boat", -20, -60, 40, 40, 120, 8),
+            cyl("wafer", 0, 0, 48, WAFER_R, 1),
+        ],
+        "wafer_bonder": [
+            tube("chamber", 0, 0, 0, 160, 145, 220),
+            cyl("lower_chuck", 0, 0, 30, 90, 20),
+            cyl("upper_chuck", 0, 0, 120, 90, 20),
+            cyl("wafer", 0, 0, 50, WAFER_R, 1),
+        ],
+        "wafer_grinder": [
+            box("base", 0, 0, 0, 500, 400, 40),
+            cyl("chuck", 180, 200, 40, 90, 25),
+            cyl("wheel", 320, 200, 80, 100, 20),
+            cyl("spindle", 320, 200, 100, 20, 160),
+        ],
+        "cmp_polisher": [
+            cyl("platen", 0, 0, 0, 220, 30),
+            cyl("pad", 0, 0, 30, 210, 2),
+            cyl("head", 70, 0, 40, 85, 25),
+            cyl("wafer", 70, 0, 38, WAFER_R, 1),
+            box("slurry_arm", -20, 180, 40, 40, 80, 15),
+        ],
+        "wet_bench": [
+            box("deck", 0, 0, 0, 900, 400, 30),
+            box("tank_clean", 40, 60, 30, 240, 280, 220),
+            box("tank_hf", 320, 60, 30, 240, 280, 220),
+            box("tank_rinse", 600, 60, 30, 240, 280, 220),
+        ],
+        "epitaxy_reactor": [
+            tube("chamber", 0, 0, 0, 180, 160, 280),
+            cyl("susceptor", 0, 0, 40, 100, 15),
+            cyl("wafer", 0, 0, 55, WAFER_R, 1),
+            cyl("gas_inlet", 0, 0, 280, 25, 60),
+            box("load_lock", 180, -60, 40, 160, 120, 80),
+        ],
+        "dielectric_cvd": [
+            tube("chamber", 0, 0, 0, 180, 160, 260),
+            cyl("showerhead", 0, 0, 180, 120, 20),
+            cyl("heater_chuck", 0, 0, 40, 100, 20),
+            cyl("wafer", 0, 0, 60, WAFER_R, 1),
+        ],
+        "ald_reactor": [
+            tube("chamber", 0, 0, 0, 160, 145, 180),
+            cyl("chuck", 0, 0, 30, 100, 15),
+            cyl("wafer", 0, 0, 45, WAFER_R, 1),
+            cyl("precursor_line", 160, 0, 90, 8, 80, "x"),
+            cyl("oxidant_line", -240, 0, 90, 8, 80, "x"),
+        ],
+        "plasma_etch": [
+            tube("chamber", 0, 0, 0, 190, 170, 300),
+            cyl("lower_electrode", 0, 0, 40, 100, 20),
+            cyl("wafer", 0, 0, 60, WAFER_R, 1),
+            tube("coil", 0, 0, 220, 150, 140, 40),
+        ],
+        "euv_scanner": [
+            shell_box("vacuum_vessel", 0, 0, 0, 900, 700, 1600, 20),
+            box("wafer_stage", 250, 200, 80, 220, 220, 40),
+            cyl("wafer", 360, 310, 120, WAFER_R, 1),
+            box("reticle_stage", 250, 200, 1400, 280, 240, 40),
+            box("reticle", 300, 240, 1440, 132, 104, 6),
+            box("projection_column", 300, 220, 400, 200, 180, 900),
+            cyl("source_flange", 0, 350, 1200, 60, 40, "x"),
+            box("source_interface", -180, 290, 1140, 180, 120, 120),
+        ],
+        "resist_track": [
+            box("deck", 0, 0, 0, 1200, 500, 40),
+            cyl("coat_bowl", 200, 250, 40, 110, 40),
+            box("bake_plate", 450, 140, 40, 200, 220, 15),
+            cyl("develop_bowl", 900, 250, 40, 110, 40),
+        ],
+        "tungsten_cvd": [
+            tube("chamber", 0, 0, 0, 180, 160, 260),
+            cyl("chuck", 0, 0, 40, 100, 20),
+            cyl("wafer", 0, 0, 60, WAFER_R, 1),
+            cyl("gas_inlet", 0, 0, 260, 20, 50),
+        ],
+        "sputter_tool": [
+            tube("chamber", 0, 0, 0, 220, 200, 320),
+            cyl("platen", 0, 0, 40, 100, 20),
+            cyl("wafer", 0, 0, 60, WAFER_R, 1),
+            cyl("target_copper_seed", -80, 0, 220, 40, 12),
+            cyl("target_aluminum", 0, 0, 220, 40, 12),
+            cyl("target_molybdenum", 80, 0, 220, 40, 12),
+        ],
+        "copper_plating_cell": [
+            box("tank", 0, 0, 0, 400, 300, 250),
+            box("anode", 40, 40, 40, 20, 220, 160),
+            cyl("wafer_holder", 260, 150, 40, 90, 15),
+            cyl("wafer", 260, 150, 55, WAFER_R, 1),
+        ],
+        "ellipsometer": [
+            box("base", 0, 0, 0, 500, 300, 30),
+            cyl("stage", 250, 150, 30, 90, 15),
+            cyl("source_arm", 80, 150, 80, 15, 160, "x"),
+            cyl("detector_arm", 260, 150, 80, 15, 160, "x"),
+        ],
+        "cd_sem": [
+            tube("chamber", 0, 0, 0, 180, 160, 200),
+            cyl("stage", 0, 0, 30, 100, 20),
+            cyl("column", 0, 0, 200, 40, 400),
+        ],
+        "overlay_tool": [
+            box("base", 0, 0, 0, 600, 400, 40),
+            cyl("stage", 300, 200, 40, 100, 20),
+            cyl("objective", 300, 200, 180, 25, 80),
+            box("illuminator", 80, 160, 200, 80, 80, 60),
+        ],
+        "ebeam_mask_writer": [
+            tube("chamber", 0, 0, 0, 200, 180, 180),
+            box("stage", -80, -80, 30, 160, 160, 25),
+            box("mask_blank", -76, -76, 55, 152, 152, 6),
+            cyl("column", 0, 0, 180, 35, 500),
+        ],
+        "source_collector": _collector(),
+        "actinic_mask_inspector": [
+            tube("chamber", 0, 0, 0, 200, 180, 220),
+            box("mask_stage", -80, -80, 40, 160, 160, 20),
+            box("mask", -76, -76, 60, 152, 152, 6),
+            cyl("euv_inlet", -200, 0, 140, 30, 40, "x"),
+            cyl("detector", 0, 0, 220, 25, 80),
+        ],
+        "probe_station": [
+            box("base", 0, 0, 0, 500, 400, 30),
+            cyl("chuck", 250, 200, 30, 90, 20),
+            box("probe_arm", 40, 180, 60, 160, 20, 15),
+            cyl("microscope", 250, 200, 120, 20, 180),
+        ],
+    }
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    built = machines()
+    for name, parts in built.items():
+        export(name, parts)
+    index = OUT / "INDEX.txt"
+    index.write_text(
+        "Editable STEP models, millimetres, exported from FreeCAD.\n"
+        "Each file is one machine. Each named solid is a separate body.\n"
+        "Tubes are hollow. source_collector.step is the ellipsoid collector and its cooling jacket.\n"
+        "actinic_mask_inspector.step inspects the mask multilayer at 13.5 nm.\n"
+        f"Wafer diameter {WAFER_DIAMETER_MM:.0f} mm.\n\n"
+        + "\n".join(f"{name}.step" for name in built)
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {index}")
+    print(f"{len(built)} STEP files")
+
+
+main()

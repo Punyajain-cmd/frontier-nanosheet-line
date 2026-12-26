@@ -1,0 +1,108 @@
+Manufacturing, from quartz to the die
+
+Wafer and lot
+  wafer diameter                 150 mm
+  fields of 26 x 33 mm on one wafer   10
+  crystal body for 25 wafers     120.0 mm, 4.94 kg
+  crucible diameter              450 mm
+  polysilicon charge             7.91 kg
+
+Raw silicon
+  quartz for that charge         16.91 kg
+  carbon for that charge         6.76 kg
+  reaction enthalpy              53.7 kWh
+  furnace electricity at 12 kWh/kg  94.9 kWh
+  The electrode zone is near 2000 C. Silicon leaves the furnace above 1811 C.
+
+Siemens rods
+  finished rod length            1.77 m at 50 mm diameter
+  growth time at 3.4 um/min      103 h
+  radiation from the finished rod 37.0 kW
+  The 3.4 um/min rate is a laboratory measurement at 1100 C. The reactor
+  is designed to hold 1100 C on the rod and about 400 C on the wall.
+
+Crystal puller
+  body pull at 1 mm/min          120 min
+  melt-surface radiation         21.9 kW
+  heater sized at twice that     43.8 kW
+  Argon atmosphere, 10 to 200 mbar. Crystal and crucible rotate in opposite directions.
+
+Heat treatments
+  2000 C  Carbothermic reduction
+           batch, until the charge is reduced
+           Silicon forms above about 1811 C. The electrode zone is held near 2000 C.
+   300 C  Trichlorosilane synthesis
+           continuous fluidized bed
+           Si + 3 HCl -> SiHCl3. The published synthesis temperature is 300 C.
+  1100 C  Siemens deposition
+           see the rod growth time
+           Rod at 1100 C, wall near 400 C. Above 1150 C the deposit grows dendrites.
+  1414 C  Crystal pull
+           see the body pull time
+           Silicon melts at 1414 C. Quartz softens there, so the crucible sits in graphite.
+  1000 C  Buried oxide
+           65 min
+           25 nm dry oxide. 1000 C keeps the time near an hour and the 1 C sensitivity under 0.3 nm.
+  1000 C  Bond anneal
+           2 h, nitrogen
+           Si(100) on oxide reaches grind strength only above about 1000 C. Done before the stack exists.
+   800 C  Pre-epitaxy hydrogen bake
+           2 min, 1 to 10 Torr hydrogen
+           Native oxide leaves the seed. Used once, before any SiGe is grown. An 800 C bake after the stack would pass the Ge reflow limit.
+   550 C  Stack and source-drain epitaxy
+           set by the film thickness and the measured growth rate
+           SiGe on features near 20 nm reflows above about 600 C. 550 C stays under that.
+   500 C  SiGe release
+           stopped when the gap is clear
+           HCl removes SiGe and leaves silicon. 500 C is the published selective-etch temperature for this stack.
+   300 C  Hafnium oxide ALD
+           31 cycles
+           0.088 nm/cycle. Deposit 2.73 nm so a 6 percent anneal shrink lands near 2.56 nm.
+   550 C  Hafnium oxide anneal
+           60 s, nitrogen
+           Densifies the film. Above 600 C the interfacial oxide grows and the 0.9 nm electrical thickness is lost.
+   400 C  Low-k cure and every later heat
+           cure of each dielectric level
+           Copper and the SiCOH dielectric are held at or below 400 C.
+
+Oxidation time versus temperature, 25 nm dry oxide
+  900 C    415.3 min
+  950 C    148.3 min
+  1000 C     65.2 min
+  1050 C     34.5 min
+  thickness move per 1 C at 1000 C    0.26 nm
+  Deal-Grove under-predicts oxide thinner than about 30 nm. The times above
+  use the thin-oxide rate constants, not the 1965 thick-oxide table.
+
+Gate dielectric
+  chemical oxide                 0.4 nm
+  hafnium oxide cycles           31
+  as deposited                   2.73 nm
+  after 6 percent shrink         2.56 nm
+  electrical thickness           0.90 nm
+
+SiGe release
+  sacrificial composition        Si with 30 percent Ge
+  blanket selectivity vs Si      55
+  silicon lost on a 22 nm ribbon 0.20 nm, etched from both sides
+  blanket time for that half-width 8.0 min
+  The lateral rate is lower than the blanket rate, so the tool stops on
+  a clearance measurement. The silicon loss follows the selectivity.
+
+Polish
+  oxide removal at 20 kPa, 0.8 m/s   96 nm/min
+  Preston coefficient 1e-13 m^2/N. Bonding needs the surface under 1 nm RMS.
+  Later polishes stop inside the 45 nm focus budget.
+
+Machines added for the raw-material start
+  submerged-arc furnace, trichlorosilane reactor, distillation column, Siemens reactor
+  The earlier chip machines stay. The line is 26 machines, including the actinic inspector.
+
+Scanner envelope
+  optical path                   5 m, folded inside the vacuum vessel
+  column pressure                11.3 Pa of air, or lower
+  wafer stage speed              0.46 m/s
+  The source delivers 249 W at the flange, 13.5 nm, at most 3.3 mm^2 sr.
+  The collector is an ellipsoid. One focus is the plasma, the other is that flange.
+  Geometry, collector heat, and the resist-blur sweep are in FINISH.txt.
+  The actinic mask inspector is machine 26.

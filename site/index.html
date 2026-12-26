@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nanosheet chip, EUV scanner, and quartz-to-die line</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font: 17px/1.5 "Palatino Linotype", Palatino, serif; color: #1c1c1c; background: #f6f4ef; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+    h2 { font-size: 22px; margin: 36px 0 8px; }
+    p, li { max-width: 68ch; }
+    .meta { color: #444; margin-bottom: 24px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; background: #fff; }
+    th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 8px 10px; }
+    th { font-weight: 600; }
+    img { width: 100%; height: auto; background: #fff; margin: 8px 0 4px; }
+    .caption { color: #444; font-size: 14px; margin-bottom: 20px; }
+    a { color: #1a3f7a; }
+    code { font-family: Consolas, monospace; font-size: 0.92em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>A nanosheet chip, the scanner that prints it, and the line that builds it</h1>
+    <p class="meta">Punya Malaiya Jain · IIT Madras · first-principles design note</p>
+    <p>Three silicon sheets, each 5 nm thick, a 14 nm gate, 0.90 nm electrical oxide, 0.70 V. The metal half-pitch is 11 nm. That pitch needs EUV at NA 0.55. The line starts at quartz and ends at a probed die.</p>
+
+    <h2>Closing numbers</h2>
+    <table>
+      <tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>Fanout-of-4 delay</td><td>1.90 ps</td></tr>
+      <tr><td>Logic threshold</td><td>270 mV</td></tr>
+      <tr><td>SRAM read margin</td><td>121 mV</td></tr>
+      <tr><td>SRAM minimum supply</td><td>0.60 V, mismatch limited</td></tr>
+      <tr><td>NA 0.55 contrast at 11 nm</td><td>0.78</td></tr>
+      <tr><td>Intermediate-focus power</td><td>249 W</td></tr>
+      <tr><td>Drive laser at 5 percent</td><td>5.0 kW</td></tr>
+      <tr><td>Collector heat</td><td>117 W, 0.34 L/min water at 5 K</td></tr>
+      <tr><td>Column pressure</td><td>11.3 Pa of air over 5 m</td></tr>
+      <tr><td>Scan</td><td>0.46 m/s, 72 ms per field</td></tr>
+      <tr><td>Wafer</td><td>150 mm, 10 fields</td></tr>
+      <tr><td>Machines</td><td>26, each with an editable STEP file</td></tr>
+    </table>
+
+    <h2>Transistor</h2>
+    <p>Scale length 9.50 nm. Swing 64.4 mV/dec at 25 C. DIBL 25.7 mV/V. NMOS on-current 992 uA/um at 10 nA/um off-current. The delay allows a 13 GHz inverter path. Heat does not: that path is 1048 W/cm2.</p>
+    <img src="device.png" alt="NMOS current versus gate voltage, and swing and DIBL versus sheet thickness">
+    <p class="caption">NMOS current, and swing and DIBL versus sheet thickness.</p>
+
+    <h2>Printed edge</h2>
+    <p>193 nm immersion and EUV NA 0.33 with a conventional pupil have no image at 11 nm half-pitch. NA 0.55 prints it. Dipole photon noise leaves 7.55 nm of the space. A 3 nm resist blur on NA 0.55 leaves 6.96 nm for overlay.</p>
+    <img src="metal_image.png" alt="Aerial image of an 11 nm line and space for three pupils">
+    <p class="caption">Aerial image of an 11 nm line and space. A flat line is no image.</p>
+
+    <h2>SRAM</h2>
+    <p>Hold margin 270 mV. Read margin 121 mV. Cell area 0.0137 um2. Bitline 10.3 ps.</p>
+    <img src="sram_butterfly.png" alt="Hold and read butterfly of the 6T SRAM cell">
+    <p class="caption">Hold and read butterfly at 0.70 V.</p>
+
+    <h2>Machine</h2>
+    <p>The scanner is drawn from the computed sizes: collector, vessel, and the 26-machine line that starts at quartz.</p>
+    <img src="machine.png" alt="Sized EUV scanner and collector">
+    <p class="caption">Scanner and collector from the computed sizes.</p>
+
+    <h2>Paper and files</h2>
+    <p>The write-up is <a href="frontier_nanosheet_line.pdf">frontier_nanosheet_line.pdf</a>. The calculation archive is the <a href="https://huggingface.co/datasets/punyajain/frontier-nanosheet-line">Hugging Face dataset</a>. The droplet and the drive-laser pulse are outside the optical design. The 5 percent conversion stays an input.</p>
+  </main>
+</body>
+</html>

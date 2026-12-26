@@ -1,0 +1,45 @@
+Source optics and the remaining edge budget
+
+The line has no pellicle, so the source power is lower than the earlier pellicle budget.
+  power at intermediate focus     248.7 W
+  photons per second at that focus 1.69e+19
+  drive laser at 5 percent         5.0 kW
+  collector reflectivity           0.68
+  in-band power into the collector 365.7 W
+  heat the collector must reject   117.0 W
+
+Collector, an ellipsoid
+  half-angle                       60 deg
+  focus separation                 500 mm
+  vertex standoff from the plasma  120 mm
+  semi-axes a, b                   370.0 mm, 272.8 mm
+  rim radius                       130.3 mm
+  Lambertian share inside the cone 0.75
+  plasma radius that fills 3.3 mm^2 sr  0.67 mm
+  One focus is the plasma. The other focus is the scanner flange.
+  The droplet and the drive-laser pulse are not part of this geometry.
+  coolant for 117.0 W at a 5 K rise  0.34 L/min of water
+
+Scanner vacuum, from the STEP vessel
+  inner volume                     0.885 m^3
+  air pressure for 99 percent      11.3 Pa
+  ideal pump, 10 min               13.4 L/s
+  ideal pump, 30 min               4.5 L/s
+  Outgassing is extra. These speeds are lower bounds.
+
+Edge budget, NA 0.55, with Gaussian resist blur
+  sigma (nm)   NILS    1-sigma edge (nm)   space left (nm)
+       0.0    2.51         0.44           8.37
+       1.0    2.41         0.46           8.26
+       2.0    2.11         0.52           7.87
+       3.0    1.63         0.67           6.96
+       4.0    1.19         0.92           5.46
+       5.0    0.82         1.34           2.97
+  3-sigma overlay plus resist blur must stay inside this remainder.
+  Space left is 11 nm minus both 3-sigma photon edges after that blur.
+  Overlay has to fit in the space that remains.
+  That remainder is the 3-sigma overlay allowance after the blur in that row.
+  An actinic inspection at 13.5 nm sees multilayer defects the CD-SEM misses.
+
+Line count
+  26 machines. The added machine is the actinic mask inspector.

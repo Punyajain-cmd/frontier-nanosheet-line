@@ -1,0 +1,79 @@
+Frontier inverter design point
+Wide-sheet double-gate electrostatics (Taur scale length) + virtual-source current.
+Sidewall wrap is omitted, so short-channel control is slightly pessimistic.
+
+Geometry
+  sheets              3
+  sheet thickness     5.00 nm
+  EOT                 0.90 nm
+  gate length         14.00 nm
+  NMOS sheet width    22.00 nm
+  PMOS sheet width    34.66 nm   (Wp/Wn = 1.58)
+  NMOS Weff           162.0 nm
+  scale length        9.50 nm
+  L / lambda          1.47    (rule of thumb: keep this above ~1.5)
+  confinement E1      16.4 meV   (infinite well, m* = 0.916 m0, upper bound, not added to Vt)
+
+Electrostatics at Vds = 0.70 V
+  coupling dpsi/dVg   0.925
+  swing, 25 C         64.4 mV/dec
+  swing, 85 C         76.8 mV/dec
+  DIBL                25.7 mV/V
+  Vt0 (low Vds)       269.7 mV    set so Ioff = 10 nA/um at 25 C
+
+Current
+  NMOS Ion            991.7 uA/um     (0.99 mA/um)
+  NMOS Ioff 25 C      10.00 nA/um
+  NMOS Ioff 85 C      51.48 nA/um
+  PMOS Ion            695.4 uA/um     (0.70 mA/um)
+  PMOS Ioff 25 C      6.83 nA/um
+  Ion/Ioff NMOS       99168
+
+Capacitance
+  NMOS channel        0.0580 fF
+  NMOS gate           0.0758 fF
+  PMOS gate           0.1125 fF
+  inverter input      0.1883 fF
+  inverter self-load  0.0744 fF
+
+Delay, step input, average-current (CV/2)/Iavg
+  FO1 fall/rise/avg   0.60 ps / 0.60 ps / 0.60 ps
+  FO4 fall/rise/avg   1.90 ps / 1.90 ps / 1.90 ps
+  logical-effort tau  0.43 ps
+  inverter p          0.40
+  FO4 + 2 um wire     2.44 ps    (wire C = 0.2391 fF)
+  FO4 energy CV^2     0.405 fJ
+
+Local wire, 12 nm x 24 nm copper, 12 nm space, eps_r = 2.7
+  resistivity         18.73 uohm.cm   (bulk copper is 1.68)
+  R, C of 2 um        1301 ohm, 0.2391 fF
+  Elmore of 2 um      0.12 ps
+  Elmore of 1 mm      29.54 ns
+  length where wire Elmore equals FO4    8 um
+
+Cell, before place-and-route inflation
+  contacted gate pitch  45 nm
+  inverter footprint    3 CPP x 5 tracks = 135 nm x 120 nm
+  area                  0.0162 um^2
+  transistor density    123 MTr/mm^2   (2 devices / cell, 100% utilization)
+  period, 40 FO4 path   75.8 ps   (13.19 GHz)
+  power at that clock   10.48 W/mm^2 = 1048 W/cm^2
+  (activity 0.05, every device pays FO1 CV^2)
+  power at 4 GHz, activity 0.01    64 W/cm^2
+
+Lithography asked to print this cell
+  Metal pitch is an equal line/space. Gate pitch is not: the gate is a
+  14 nm line on a 45 nm pitch, which is an easier image than
+  equal lines and spaces at the gate length.
+  metal half-pitch   11.0 nm
+    193 nm immersion   k1=0.077   contrast=0.00
+    EUV NA 0.33        k1=0.269   contrast=0.00
+    EUV NA 0.55        k1=0.448   contrast=0.78
+  half the gate pitch 22.5 nm
+    193 nm immersion   k1=0.157   contrast=0.00
+    EUV NA 0.33        k1=0.550   contrast=0.93
+    EUV NA 0.55        k1=0.917   contrast=0.96
+
+Single-exposure reading: k1 below ~0.25 has no image. Contrast near 0 means the
+first orders missed a conventional sigma=0.7 pupil. Off-axis illumination and
+multiple patterning are how a scanner prints past that cliff; they are not in this contrast yet.

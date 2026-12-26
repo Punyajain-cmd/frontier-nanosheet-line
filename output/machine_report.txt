@@ -1,0 +1,37 @@
+Scanner column, etendue, and stage
+
+Vacuum, from the 10 mbar / 2 m / 30% loss anchor
+  transmission, 1 atm, 5 m          5.77e-40
+  transmission, 10 mbar, 2 m        0.70    (the anchor)
+  air pressure for 99% over 5 m   11.3 Pa
+  At atmospheric pressure the column is opaque. A few tens of pascals of air
+  leave the light intact. The optical path is a vacuum system for that reason.
+
+Etendue the scanner can accept
+  published HVM band             1.0 to 3.3 mm^2 sr
+  slit area at 3.3 mm^2 sr, NA 0.33    9.65 mm^2
+  so a 26 mm slit is              0.37 mm wide in the scan direction
+  plasma radius, 60 deg collector, at the wide end of the band    0.67 mm
+  plasma radius at the narrow end of the band                     0.37 mm
+  radiance of 249 W in 3.3 mm^2 sr          75.4 W/mm^2/sr
+  The plasma is a sub-millimeter source. A larger plasma throws light
+  outside the etendue, and that light never reaches the wafer.
+  Raising NA from 0.33 to 0.55 multiplies etendue by 2.78 at fixed slit area.
+  Holding etendue fixed therefore shrinks the field by 2.78x. A half field
+  only gives 2x, which is why the high-NA tool also squeezes one axis of the pupil.
+
+Stage
+  power on the wafer while exposing     3.58 W
+  scan speed                            0.46 m/s
+  time to cross the 33 mm field         72 ms
+  Speed is power divided by slit length and dose. Slit width cancels.
+
+Time, from the transistor up to one exposed field
+  fanout-of-4 gate          1.90 ps
+  256-cell bitline          10.3 ps
+  sense latch, minimum      0.72 ps
+  1 mm wire, Elmore         29.5 ns
+  one field, this dose      72 ms
+  The gate is picoseconds. The wire is nanoseconds. The exposure of one
+  field is a tenth of a second. Those are the same stack of times, measured
+  in the same unit, which is the quantity the chip and the scanner both move.
