@@ -4,6 +4,7 @@ Chips project, from the transistor to the die
 This document closes the work. The chip is a 3-sheet nanosheet at 0.70 V.
 The printer is one EUV scanner at NA 0.55. The line starts at quartz and
 ends at a probed die. 26 machines. Each machine has an editable STEP file.
+The same cells build a 6 mm compute die, and 5 packaging machines finish it.
 
 Closing numbers
   gate length                 14 nm
@@ -19,7 +20,16 @@ Closing numbers
   oxide                       25 nm, 1000 C, 65 min
   hafnium oxide               31 cycles at 300 C, anneal 550 C, 0.90 nm electrical
 
-Closed since the last package
+Expansion
+  compute die                 254 int8 TOPS at 4 GHz in 35.9 W
+  on-die SRAM                 209 MiB, 54 ps bank access
+  metal stack                 7 copper levels, 22 masks
+  package                     1600 bumps, junction 70 C on a water cold plate
+  mirror                      Mo/Si period 6.91 nm, ideal reflectivity 0.730
+  focus window                +/- 21.7 nm at NILS 1.5
+  STEP files                  34
+
+Closed in the wafer line
   No pellicle. Mirrors alone need 249 W. Hydrogen at 5 Pa over 5 m transmits 0.962,
   so intermediate focus is 259 W and the drive laser at 5 percent is 5.2 kW.
   The collector is an ellipsoid: rim radius 130 mm, plasma radius 0.67 mm.
@@ -48,21 +58,32 @@ Files
   cad/verify_step.py
   frontier/__init__.py
   frontier/advance.py
+  frontier/arithmetic.py
   frontier/blur.py
   frontier/circuit.py
   frontier/close.py
   frontier/design.py
   frontier/electrostatics.py
   frontier/euv.py
+  frontier/expand.py
+  frontier/factory.py
   frontier/finish.py
+  frontier/interconnect.py
+  frontier/library.py
   frontier/lithography.py
   frontier/machine.py
   frontier/machine_report.py
   frontier/manufacture.py
+  frontier/memory.py
+  frontier/optics.py
+  frontier/package.py
   frontier/project_pack.py
   frontier/sense.py
+  frontier/site_page.py
   frontier/source.py
   frontier/sram.py
+  frontier/system.py
+  frontier/test_expand.py
   frontier/test_physics.py
   frontier/transistor.py
   frontier/utilities.py
@@ -71,31 +92,39 @@ Files
   output/cad/ald_reactor.step
   output/cad/arc_furnace.step
   output/cad/cd_sem.step
+  output/cad/chip_package.step
   output/cad/cmp_polisher.step
+  output/cad/cold_plate.step
   output/cad/copper_plating_cell.step
   output/cad/crystal_puller.step
+  output/cad/dicing_saw.step
   output/cad/dielectric_cvd.step
   output/cad/distillation_column.step
   output/cad/ebeam_mask_writer.step
   output/cad/ellipsometer.step
   output/cad/epitaxy_reactor.step
   output/cad/euv_scanner.step
+  output/cad/final_tester.step
+  output/cad/flip_chip_bonder.step
   output/cad/INDEX.txt
   output/cad/overlay_tool.step
   output/cad/oxidation_furnace.step
   output/cad/plasma_etch.step
   output/cad/probe_station.step
+  output/cad/reflow_oven.step
   output/cad/resist_track.step
   output/cad/siemens_reactor.step
   output/cad/source_collector.step
   output/cad/sputter_tool.step
   output/cad/tcs_reactor.step
   output/cad/tungsten_cvd.step
+  output/cad/underfill_dispenser.step
   output/cad/wafer_bonder.step
   output/cad/wafer_grinder.step
   output/cad/wet_bench.step
   output/cad/wire_saw.step
   output/canvases/chip-process.canvas.tsx
+  output/canvases/compute-die.canvas.tsx
   output/canvases/frontier-chip-designs.canvas.tsx
   output/canvases/manufacturing-line.canvas.tsx
   output/CHIP_PROCESS.txt
@@ -103,6 +132,7 @@ Files
   output/design_report.txt
   output/device.png
   output/dipole_contrast.png
+  output/FACTORY.txt
   output/FINISH.txt
   output/gate_length.png
   output/lithography_contrast.png
@@ -110,9 +140,15 @@ Files
   output/machine_report.txt
   output/MANUFACTURING.txt
   output/metal_image.png
+  output/optics.png
+  output/OPTICS.txt
+  output/PACKAGE.txt
   output/PROJECT.txt
+  output/site_data.json
   output/sram_butterfly.png
   output/sram_euv_report.txt
+  output/system.png
+  output/SYSTEM.txt
   paper/build_paper.py
   paper/frontier_nanosheet_line.md
   paper/frontier_nanosheet_line.pdf
@@ -122,8 +158,10 @@ Files
   site/index.html
   site/machine.png
   site/metal_image.png
+  site/optics.png
   site/README.md
   site/sram_butterfly.png
+  site/system.png
 
 
 ========================================================================
@@ -441,6 +479,8 @@ The wafer is 150 mm, which holds 10 fields of 26 x 33 mm.
 
 The end product is one die: logic inverters, the 6T SRAM, contacts, three
 copper levels, aluminum probe pads. The sacrificial SiGe is gone.
+The full compute die adds four copper levels and a packaging line, listed
+at the end of this file.
 
 
 RAW SILICON
@@ -825,8 +865,9 @@ Nickel silicide.
 Pellicle.
   It took 20 percent of the dose. The minimum column uses a clean mask.
 
-Metal levels above M3.
+Metal levels above M3 on the test chip.
   The inverter, the SRAM, and the 1 mm wire close in three copper levels.
+  The full compute die restores M4 to M7.
 
 Well lithography and well doping.
   The ribbon etch stops on oxide, so the two device types do not share a body.
@@ -837,6 +878,28 @@ A second lithography tool for the coarse masks.
 A separate droplet-generator light source.
   The scanner includes one source module fixed by wavelength, 259 W, and
   3.3 mm^2 sr. The collector geometry is in FINISH.txt.
+
+
+FULL COMPUTE DIE AND PACKAGING
+------------------------------
+
+The 6 x 6 mm compute die needs wires that cross the die. Four more copper
+levels repeat the M1 loop before the pads:
+  M4 and M5   24 x 48 nm copper on a 48 nm pitch
+  M6 and M7   96 x 192 nm copper on a 192 nm pitch
+Each added level takes a via mask and a trench mask, so the die uses 22 masks.
+
+After the probe:
+  P1 Plate copper pillars and solder caps.   copper plating cell
+  P2 Dice the wafer.                         dicing saw
+  P3 Flip the die onto the substrate.        flip-chip bonder
+  P4 Reflow at 245 C.                        reflow oven
+  P5 Underfill and cure at 150 C.            underfill dispenser
+  P6 Attach the copper lid.                  flip-chip bonder
+  P7 Test the packaged part.                 final tester
+
+Five packaging machines bring the line to 31 machines.
+Numbers are in SYSTEM.txt, PACKAGE.txt, FACTORY.txt, and OPTICS.txt.
 
 
 ========================================================================
@@ -1214,4 +1277,226 @@ Power, 26 mm x 33 mm field, 100 fields, 150 wafers/hour, 30% expose duty
   power the source must deliver before those mirrors    259 W
   At 5 percent in-band conversion the drive laser is 5.2 kW. The collector
   geometry and the heat it rejects are in FINISH.txt.
+
+
+========================================================================
+SYSTEM.txt
+========================================================================
+
+From the inverter to a compute die
+
+Standard cells
+  Each cell is widened with parallel fingers until its worst-case drive matches the inverter.
+  cell    fingers N/P    effort   parasitic   FO4 delay   area um2
+  INV     1.00/1.00      1.00     0.40        1.90 ps    0.0162
+  NAND2   1.70/1.00      1.28     0.84        2.57 ps    0.0324
+  NAND3   2.43/1.00      1.58     1.36        3.31 ps    0.0594
+  NOR2    1.00/1.79      1.47     0.89        2.92 ps    0.0324
+  NOR3    1.00/2.62      1.97     1.53        4.06 ps    0.0594
+  D flip-flop: 8 inverter equivalents, clock-to-Q 2.9 ps, setup 2.1 ps
+
+Adders
+  bits   ripple delay   ripple devices   Kogge-Stone delay   Kogge-Stone devices
+     8       25.6 ps          288             14.4 ps               542
+    16       44.6 ps          576             17.5 ps              1294
+    32       82.7 ps         1152             21.3 ps              3022
+    64      158.8 ps         2304             26.7 ps              6926
+  The Kogge-Stone path includes the wire capacitance of each prefix span.
+
+Multiplier and multiply-accumulate cell
+  8 x 8 Wallace multiplier      45.3 ps, 3278 devices
+  reduction                     4 levels, about 48 full adders
+  MAC with 24-bit accumulator   45.3 ps, 6332 devices, 51.3 um2
+  registers per MAC             56
+
+SRAM bank, 256 x 256
+  capacity                      8 KiB
+  area with 25 percent periphery 1124 um2
+  decoder                       6.4 ps
+  wordline driver, 4 stages     7.1 ps
+  wordline RC on M4             27.6 ps
+  bitline                       10.3 ps
+  sense latch                   0.7 ps
+  output driver                 1.9 ps
+  access                        54.0 ps
+  read energy                   320 fJ per row, 1.25 fJ per bit
+  hold leakage at 25 C          25.8 uA
+
+Metal stack
+  level  width nm  pitch nm  resistivity uohm.cm  R ohm/um   C fF/um   role
+  M1          12        24          18.73           650.5    0.120   cell wiring
+  M2          12        24          18.73           650.5    0.120   cell wiring
+  M3          12        24          18.73           650.5    0.120   local routing
+  M4          24        48           8.01            69.5    0.120   intermediate routing
+  M5          24        48           8.01            69.5    0.120   intermediate routing
+  M6          96       192           2.86             1.6    0.120   global routing and clock
+  M7          96       192           2.86             1.6    0.120   global routing and power
+  M4 to M7 are added because a die-wide wire on M1 is too slow.
+  1 mm wire, with and without repeaters
+    M1: 222 segments of 4.5 um, repeater x1.8, 570.9 ps against 29.90 ns unbuffered
+    M4: 72 segments of 13.9 um, repeater x5.5, 186.6 ps against 3.44 ns unbuffered
+    M6: 11 segments of 90.9 um, repeater x36.9, 27.9 ps against 0.35 ns unbuffered
+
+Compute die
+  die                           6 x 6 mm, 20 per field, 200 per wafer
+  clock                         4.0 GHz
+  MAC cycle needed              50.3 ps of 250.0 ps
+  systolic arrays               31 of 32 x 32, 31744 MACs
+  arrays that fit the area      263
+  throughput                    254 TOPS int8, 7.1 TOPS/W
+  SRAM                          209 MiB in 26747 banks
+  transistors                   10.72 billion
+  energy per MAC at 0.25 activity 120 fJ
+  wire energy, 1.5 mm on M6     164 fJ per bit
+  dynamic power                 30.9 W
+  clock power                   1.9 W
+  leakage at 85 C               3.1 W
+  total power                   35.9 W of a 36 W budget
+  supply current                51.2 A
+  clock tree                    6 H levels, 567 mm of M6, insertion 164.7 ps
+  across the die on M6          167.3 ps with 65 repeaters
+  across the die on M1          3.43 ns with 1329 repeaters
+  M7 IR drop per rail           9.5 mV of a 17.5 mV allowance
+  The power budget sets the number of arrays. The area left over holds SRAM.
+  SRAM capacity uses the rule-deck bitcell, which is smaller than a published cell.
+  Die size, clock, activity, utilization, and the 100 W/cm2 budget are design choices.
+  Delays are the step-input estimate, so the cycle slack is an upper bound.
+
+
+========================================================================
+PACKAGE.txt
+========================================================================
+
+Packaging, from the probed wafer to a cooled part
+
+Steps
+  P1. Plate copper pillars and solder caps on the pads. Machine: copper plating cell.
+  P2. Dice the wafer. Machine: dicing saw.
+  P3. Flip the die onto the substrate. Machine: flip-chip bonder.
+  P4. Reflow the solder. Machine: reflow oven.
+  P5. Underfill and cure. Machine: underfill dispenser.
+  P6. Attach the copper lid over the interface material. Machine: flip-chip bonder.
+  P7. Final test of the packaged part. Machine: final tester.
+
+Dicing
+  blade                         30 um in a 100 um scribe
+  margin each side              35 um
+  cut length per wafer          2.99 m through 625 um
+
+Flip-chip bumps
+  bumps                         1600 at 150 um pitch
+  bumps per supply rail         400
+  current per supply bump       128 mA
+  current density               2899 A/cm2
+  corner distance from center   4.14 mm
+  expansion mismatch on cooling 9.85 um
+  shear strain without underfill 16.4 percent
+  underfill volume              1.74 mm3
+  reflow peak                   245 C, above the 217 C SAC305 liquidus
+  underfill cure                150 C
+  substrate                     15 mm square, 289 balls at 0.8 mm
+
+Cooling
+  silicon                       0.117 K/W
+  interface material            0.278 K/W
+  copper lid and plate base     0.139 K/W
+  water channels                0.583 K/W
+  total                         1.117 K/W
+  channel heat transfer         3576 W/m2 K, laminar, Reynolds 286
+  water flow                    0.10 L/min at a 5 K rise
+  junction temperature          70.0 C
+  power at the 85 C limit       49 W
+  Interface conductivity, bump size, and channel size are design choices.
+
+
+========================================================================
+FACTORY.txt
+========================================================================
+
+Factory throughput, yield, and materials
+
+Masks                         22
+Wafers from one crystal body  124
+
+Throughput of one tool
+  Siemens reactor            1.20 wafers/h   124 wafers from one charge in 103 h
+  Crystal puller            62.00 wafers/h   body pull for one crystal
+  Oxidation furnace         22.99 wafers/h   25-wafer batch
+  Epitaxy reactor            1.76 wafers/h   one wafer, stack growth
+  EUV scanner                6.82 wafers/h   22 masks, 150 layers/h rated
+  Copper plating cell       23.97 wafers/h   7 levels at 10 mA/cm2
+  The slowest timed step is the Siemens reactor.
+  Steps without a computed time are left out of this ledger.
+
+Die yield for a 0.36 cm2 die
+  defects/cm2   Poisson   Murphy   negative binomial   good dies/wafer (Murphy)
+      0.05       0.982    0.982        0.982               196
+      0.10       0.965    0.965        0.965               193
+      0.20       0.931    0.931        0.932               186
+      0.50       0.835    0.838        0.842               168
+      1.00       0.698    0.705        0.718               141
+  Defect density is swept. No measured value is claimed.
+
+Copper plating, Faraday's law
+  M1: 24 nm in 6.5 s at 1.77 A
+  M4: 48 nm in 13.1 s at 1.77 A
+  M6: 192 nm in 52.2 s at 1.77 A
+
+Films on one wafer
+  Buried oxide                          25.0 nm      0.97 mg
+  Silicon sheets                        15.0 nm      0.62 mg
+  SiGe grown, later removed             20.0 nm      1.14 mg
+  Hafnium oxide, blanket equivalent      2.6 nm      0.44 mg
+  Copper in all metal levels           552.0 nm     43.70 mg
+
+Raw-silicon energy per wafer
+  arc furnace                   0.8 kWh
+  Siemens rods                  17.8 kWh
+  crystal puller                0.7 kWh
+  total                         19.3 kWh
+
+
+========================================================================
+OPTICS.txt
+========================================================================
+
+Mirror, focus window, and stage motion
+
+Mo/Si multilayer, Parratt recursion on Henke scattering factors
+  Si at 13.5 nm                 delta 0.0010, beta 0.0018
+  Mo at 13.5 nm                 delta 0.0762, beta 0.0064
+  best period                   6.91 nm, Mo fraction 0.4
+  10 pairs, sharp interfaces   0.314
+  20 pairs, sharp interfaces   0.604
+  30 pairs, sharp interfaces   0.703
+  40 pairs, sharp interfaces   0.730
+  50 pairs, sharp interfaces   0.737
+  bandwidth at half maximum     0.62 nm
+  roughness that gives 0.68     0.61 nm rms
+  The power budget keeps the measured 0.68. This stack shows where that number sits.
+  ideal peak                    0.730
+
+In-band heat on each mirror, from the 249 W that reaches the mirrors
+  79.6, 54.1, 36.8, 25.0, 17.0, 11.6, 7.9, 5.4, 3.6, 2.5, 1.7 W
+
+Focus window at 11 nm half-pitch, NA 0.55
+  defocus nm   contrast   NILS
+         0        0.78    2.46
+         5        0.76    2.40
+        10        0.71    2.23
+        15        0.63    1.97
+        20        0.52    1.63
+        25        0.40    1.24
+        30        0.27    0.85
+        35        0.15    0.48
+        40        0.05    0.16
+  NILS stays above 1.5 within +/- 21.7 nm
+  Rayleigh depth of focus       44.6 nm
+
+Stage motion at 30 percent duty
+  expose per field              72 ms
+  turnaround per field          167 ms
+  wafer stage acceleration      5.5 m/s2
+  overshoot                     19.2 mm
+  reticle stage at 4x           1.84 m/s, 22 m/s2
 

@@ -1,0 +1,39 @@
+Mirror, focus window, and stage motion
+
+Mo/Si multilayer, Parratt recursion on Henke scattering factors
+  Si at 13.5 nm                 delta 0.0010, beta 0.0018
+  Mo at 13.5 nm                 delta 0.0762, beta 0.0064
+  best period                   6.91 nm, Mo fraction 0.4
+  10 pairs, sharp interfaces   0.314
+  20 pairs, sharp interfaces   0.604
+  30 pairs, sharp interfaces   0.703
+  40 pairs, sharp interfaces   0.730
+  50 pairs, sharp interfaces   0.737
+  bandwidth at half maximum     0.62 nm
+  roughness that gives 0.68     0.61 nm rms
+  The power budget keeps the measured 0.68. This stack shows where that number sits.
+  ideal peak                    0.730
+
+In-band heat on each mirror, from the 249 W that reaches the mirrors
+  79.6, 54.1, 36.8, 25.0, 17.0, 11.6, 7.9, 5.4, 3.6, 2.5, 1.7 W
+
+Focus window at 11 nm half-pitch, NA 0.55
+  defocus nm   contrast   NILS
+         0        0.78    2.46
+         5        0.76    2.40
+        10        0.71    2.23
+        15        0.63    1.97
+        20        0.52    1.63
+        25        0.40    1.24
+        30        0.27    0.85
+        35        0.15    0.48
+        40        0.05    0.16
+  NILS stays above 1.5 within +/- 21.7 nm
+  Rayleigh depth of focus       44.6 nm
+
+Stage motion at 30 percent duty
+  expose per field              72 ms
+  turnaround per field          167 ms
+  wafer stage acceleration      5.5 m/s2
+  overshoot                     19.2 mm
+  reticle stage at 4x           1.84 m/s, 22 m/s2

@@ -1,0 +1,40 @@
+Packaging, from the probed wafer to a cooled part
+
+Steps
+  P1. Plate copper pillars and solder caps on the pads. Machine: copper plating cell.
+  P2. Dice the wafer. Machine: dicing saw.
+  P3. Flip the die onto the substrate. Machine: flip-chip bonder.
+  P4. Reflow the solder. Machine: reflow oven.
+  P5. Underfill and cure. Machine: underfill dispenser.
+  P6. Attach the copper lid over the interface material. Machine: flip-chip bonder.
+  P7. Final test of the packaged part. Machine: final tester.
+
+Dicing
+  blade                         30 um in a 100 um scribe
+  margin each side              35 um
+  cut length per wafer          2.99 m through 625 um
+
+Flip-chip bumps
+  bumps                         1600 at 150 um pitch
+  bumps per supply rail         400
+  current per supply bump       128 mA
+  current density               2899 A/cm2
+  corner distance from center   4.14 mm
+  expansion mismatch on cooling 9.85 um
+  shear strain without underfill 16.4 percent
+  underfill volume              1.74 mm3
+  reflow peak                   245 C, above the 217 C SAC305 liquidus
+  underfill cure                150 C
+  substrate                     15 mm square, 289 balls at 0.8 mm
+
+Cooling
+  silicon                       0.117 K/W
+  interface material            0.278 K/W
+  copper lid and plate base     0.139 K/W
+  water channels                0.583 K/W
+  total                         1.117 K/W
+  channel heat transfer         3576 W/m2 K, laminar, Reynolds 286
+  water flow                    0.10 L/min at a 5 K rise
+  junction temperature          70.0 C
+  power at the 85 C limit       49 W
+  Interface conductivity, bump size, and channel size are design choices.

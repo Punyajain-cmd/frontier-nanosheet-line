@@ -5,7 +5,7 @@ IIT Madras
 
 ## Abstract
 
-This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus, a stage speed of 0.46 m/s, and a hydrogen column at 5 Pa. The line starts at quartz and ends at a probed die, on 26 machines. Every number below is either computed in this project or named as an input.
+This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus, a stage speed of 0.46 m/s, and a hydrogen column at 5 Pa. The line starts at quartz and ends at a probed die, on 26 machines. The same cells then build a 6 mm compute die, which five packaging machines turn into a cooled part. Every number below is either computed in this project or named as an input.
 
 ## 1. What is being scored
 
@@ -79,9 +79,21 @@ Raw silicon for a 7.91 kg crystal charge is 16.9 kg quartz and 6.8 kg carbon. Th
 
 Fourteen masks run on the one NA 0.55 scanner. Machine 26 inspects the mask multilayer at 13.5 nm. Each machine has an editable STEP solid. Those solids are sized bodies, not shop drawings of every valve and fastener.
 
-## 7. Limits
+## 7. Cells, arithmetic, and the compute die
 
-The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
+Series stacks solved from the transistor current give a NAND2 logical effort of 1.28 and a NOR2 effort of 1.47. A 32-bit Kogge-Stone adder takes 21.3 ps against 82.7 ps for a ripple adder. An 8-bit multiply-accumulate cell takes 45.3 ps and 6332 devices. An 8 KiB SRAM bank is read in 54 ps. Four wider copper levels carry die-wide signals: 1 mm on M6 takes 28 ps with repeaters, against 571 ps on M1. The 6 mm die runs 31744 multiply-accumulate cells at 4 GHz for 254 int8 TOPS in 35.9 W, with 209 MiB of SRAM. The 100 W/cm2 power budget sets the number of cells.
+
+## 8. Packaging and the factory
+
+The die sits on 1600 flip-chip bumps. Each supply bump carries 128 mA. Cooling from the solder liquidus moves the corner bump 9.8 um, so the gap is underfilled. A water cold plate holds the junction at 70 C through 1.12 K/W. The die uses 22 masks and 200 dies fit on a wafer. At 0.2 defects/cm2 the Murphy yield is 0.93. The slowest timed tool is the Siemens reactor at 1.2 wafers per hour.
+
+## 9. Mirror and focus window
+
+Henke scattering factors and the Parratt recursion give a Mo/Si period of 6.91 nm and an ideal reflectivity of 0.730 at 40 pairs. An interface roughness of 0.61 nm rms brings that to the 0.68 used in the power budget. NILS at 11 nm half-pitch stays above 1.5 within 21.7 nm of best focus.
+
+## 10. Limits
+
+The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The compute die is estimated from cell counts and has no placed layout. The droplet and the drive-laser pulse are not designed.
 
 ## References
 
@@ -99,3 +111,8 @@ The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percen
 12. K. Hata, production of polycrystalline high-purity silicon, Bulletin of the Japan Institute of Metals, 1981. About 25 percent of the feed becomes silicon, 25 percent silicon tetrachloride, and 50 percent remains trichlorosilane.
 13. European Patent EP0259759. Silane at 550 C grows epitaxial silicon at approximately 0.5 nm/min.
 14. H. E. Eduljee, equations replace Gilliland's plot, Hydrocarbon Processing, 1975.
+15. B. L. Henke, E. M. Gullikson, and J. C. Davis, X-ray interactions, Atomic Data and Nuclear Data Tables, 1993.
+16. L. G. Parratt, surface studies of solids by total reflection of X-rays, Physical Review, 1954.
+17. I. Sutherland, B. Sproull, and D. Harris, Logical Effort, 1999.
+18. H. B. Bakoglu, Circuits, Interconnections, and Packaging for VLSI, 1990.
+19. B. T. Murphy, cost-size optima of monolithic integrated circuits, Proceedings of the IEEE, 1964.

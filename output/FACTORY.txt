@@ -1,0 +1,41 @@
+Factory throughput, yield, and materials
+
+Masks                         22
+Wafers from one crystal body  124
+
+Throughput of one tool
+  Siemens reactor            1.20 wafers/h   124 wafers from one charge in 103 h
+  Crystal puller            62.00 wafers/h   body pull for one crystal
+  Oxidation furnace         22.99 wafers/h   25-wafer batch
+  Epitaxy reactor            1.76 wafers/h   one wafer, stack growth
+  EUV scanner                6.82 wafers/h   22 masks, 150 layers/h rated
+  Copper plating cell       23.97 wafers/h   7 levels at 10 mA/cm2
+  The slowest timed step is the Siemens reactor.
+  Steps without a computed time are left out of this ledger.
+
+Die yield for a 0.36 cm2 die
+  defects/cm2   Poisson   Murphy   negative binomial   good dies/wafer (Murphy)
+      0.05       0.982    0.982        0.982               196
+      0.10       0.965    0.965        0.965               193
+      0.20       0.931    0.931        0.932               186
+      0.50       0.835    0.838        0.842               168
+      1.00       0.698    0.705        0.718               141
+  Defect density is swept. No measured value is claimed.
+
+Copper plating, Faraday's law
+  M1: 24 nm in 6.5 s at 1.77 A
+  M4: 48 nm in 13.1 s at 1.77 A
+  M6: 192 nm in 52.2 s at 1.77 A
+
+Films on one wafer
+  Buried oxide                          25.0 nm      0.97 mg
+  Silicon sheets                        15.0 nm      0.62 mg
+  SiGe grown, later removed             20.0 nm      1.14 mg
+  Hafnium oxide, blanket equivalent      2.6 nm      0.44 mg
+  Copper in all metal levels           552.0 nm     43.70 mg
+
+Raw-silicon energy per wafer
+  arc furnace                   0.8 kWh
+  Siemens rods                  17.8 kWh
+  crystal puller                0.7 kWh
+  total                         19.3 kWh

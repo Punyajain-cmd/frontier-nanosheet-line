@@ -516,8 +516,8 @@ export default function ChipProcess() {
             "A membrane in the beam, and it took 20 percent of the dose in the power budget. The minimum column has a clean mask and no pellicle.",
           ],
           [
-            "Metal levels above M3",
-            "The inverter, the SRAM cell, and the 1 mm wire close in three copper levels.",
+            "Metal levels above M3 on the test chip",
+            "The inverter, the SRAM cell, and the 1 mm wire close in three copper levels. The full compute die restores M4 to M7.",
           ],
           [
             "Well lithography and well doping",

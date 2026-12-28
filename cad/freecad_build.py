@@ -15,7 +15,8 @@ sys.path.insert(0, str(ROOT))
 import FreeCAD
 import Part
 
-from frontier.manufacture import WAFER_DIAMETER_MM, crystal_plan, distillation_plan, siemens_plan
+from frontier import package
+from frontier.manufacture import WAFER_DIAMETER_MM, WAFER_THICKNESS_MM, crystal_plan, distillation_plan, siemens_plan
 from frontier.source import ellipsoid, rim_radius_m
 
 OUT = ROOT / "output" / "cad"
@@ -98,6 +99,47 @@ def _collector():
         cyl("rim_aperture", 0, 0, 0, rim, 8),
         cyl("plasma_focus", 0, 0, -0.67, 0.67, 1.34),
         cyl("intermediate_focus", 0, 0, 2 * c, 20, 8),
+    ]
+
+
+def _package():
+    sub = package.SUBSTRATE_MM
+    die = package.DIE_MM
+    z = 0.4
+    parts = [box("substrate", -sub / 2, -sub / 2, z, sub, sub, package.SUBSTRATE_THICK_MM)]
+    side = int(round(package.ball_count() ** 0.5))
+    start = -(side - 1) * package.BALL_PITCH_MM / 2
+    balls = [
+        Part.makeSphere(0.25, FreeCAD.Vector(start + i * package.BALL_PITCH_MM, start + j * package.BALL_PITCH_MM, 0.25))
+        for i in range(side)
+        for j in range(side)
+    ]
+    parts.append(("solder_balls", Part.makeCompound(balls)))
+    top = z + package.SUBSTRATE_THICK_MM
+    gap = package.BUMP_HEIGHT_UM / 1000.0
+    parts.append(box("underfill", -die / 2, -die / 2, top, die, die, gap))
+    parts.append(box("die", -die / 2, -die / 2, top + gap, die, die, WAFER_THICKNESS_MM))
+    tim_z = top + gap + WAFER_THICKNESS_MM
+    tim = package.TIM_UM / 1000.0
+    parts.append(box("interface_material", -die / 2, -die / 2, tim_z, die, die, tim))
+    lid = sub - 1.0
+    parts.append(box("copper_lid", -lid / 2, -lid / 2, tim_z + tim, lid, lid, package.LID_THICK_MM))
+    return parts
+
+
+def _cold_plate():
+    size = package.PLATE_MM
+    base = package.PLATE_BASE_MM
+    ch = package.CHANNEL_MM
+    body = Part.makeBox(size, size, base + ch + base, FreeCAD.Vector(0, 0, 0))
+    pitch = size / package.CHANNEL_COUNT
+    for i in range(package.CHANNEL_COUNT):
+        x = pitch * (i + 0.5) - ch / 2
+        body = body.cut(Part.makeBox(ch, size + 2.0, ch, FreeCAD.Vector(x, -1.0, base)))
+    return [
+        ("channel_plate", body),
+        box("inlet_manifold", 0, -4.0, 0, size, 4.0, base + ch + base),
+        box("outlet_manifold", 0, size, 0, size, 4.0, base + ch + base),
     ]
 
 
@@ -284,6 +326,43 @@ def machines():
             box("probe_arm", 40, 180, 60, 160, 20, 15),
             cyl("microscope", 250, 200, 120, 20, 180),
         ],
+        "dicing_saw": [
+            box("base", 0, 0, 0, 600, 450, 40),
+            cyl("chuck", 250, 225, 40, 100, 25),
+            cyl("wafer", 250, 225, 65, WAFER_R, 1),
+            cyl("blade", 250, 225, 96, 30, 0.5, "y"),
+            cyl("spindle", 250, 226, 96, 15, 140, "y"),
+            box("column", 220, 366, 40, 60, 50, 200),
+        ],
+        "flip_chip_bonder": [
+            box("base", 0, 0, 0, 600, 400, 40),
+            box("substrate_stage", 200, 120, 40, 200, 160, 30),
+            box("substrate", 292.5, 192.5, 70, package.SUBSTRATE_MM, package.SUBSTRATE_MM, package.SUBSTRATE_THICK_MM),
+            box("bond_head", 280, 180, 110, 40, 40, 120),
+            box("gantry", 100, 170, 230, 400, 60, 40),
+        ],
+        "reflow_oven": [
+            shell_box("tunnel", 0, 0, 0, 1600, 400, 300, 20),
+            box("conveyor", -100, 100, 60, 1800, 200, 10),
+            box("preheat_zone", 100, 80, 200, 400, 240, 30),
+            box("reflow_zone", 600, 80, 200, 400, 240, 30),
+            box("cooling_zone", 1100, 80, 200, 400, 240, 30),
+        ],
+        "underfill_dispenser": [
+            box("base", 0, 0, 0, 500, 400, 40),
+            box("heated_stage", 150, 120, 40, 200, 160, 25),
+            cyl("syringe", 250, 200, 120, 12, 120),
+            cyl("needle", 250, 200, 90, 1, 30),
+            box("gantry", 80, 180, 240, 340, 40, 30),
+        ],
+        "final_tester": [
+            box("handler", 0, 0, 0, 900, 700, 600),
+            box("test_head", 250, 150, 600, 400, 400, 250),
+            box("socket", 430, 330, 590, 40, 40, 10),
+            box("load_tray", -250, 200, 300, 250, 300, 20),
+        ],
+        "chip_package": _package(),
+        "cold_plate": _cold_plate(),
     }
 
 
@@ -298,6 +377,8 @@ def main():
         "Each file is one machine. Each named solid is a separate body.\n"
         "Tubes are hollow. source_collector.step is the ellipsoid collector and its cooling jacket.\n"
         "actinic_mask_inspector.step inspects the mask multilayer at 13.5 nm.\n"
+        "chip_package.step and cold_plate.step are the packaged die and its cooler.\n"
+        "The dicing blade is drawn 0.5 mm thick so it stays visible; the process blade is 30 um.\n"
         f"Wafer diameter {WAFER_DIAMETER_MM:.0f} mm.\n\n"
         + "\n".join(f"{name}.step" for name in built)
         + "\n",

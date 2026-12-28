@@ -2,6 +2,8 @@ Editable STEP models, millimetres, exported from FreeCAD.
 Each file is one machine. Each named solid is a separate body.
 Tubes are hollow. source_collector.step is the ellipsoid collector and its cooling jacket.
 actinic_mask_inspector.step inspects the mask multilayer at 13.5 nm.
+chip_package.step and cold_plate.step are the packaged die and its cooler.
+The dicing blade is drawn 0.5 mm thick so it stays visible; the process blade is 30 um.
 Wafer diameter 150 mm.
 
 arc_furnace.step
@@ -31,3 +33,10 @@ ebeam_mask_writer.step
 source_collector.step
 actinic_mask_inspector.step
 probe_station.step
+dicing_saw.step
+flip_chip_bonder.step
+reflow_oven.step
+underfill_dispenser.step
+final_tester.step
+chip_package.step
+cold_plate.step

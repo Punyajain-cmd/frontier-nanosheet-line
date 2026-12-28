@@ -11,8 +11,8 @@ CAD = ROOT / "output" / "cad"
 
 def main():
     files = sorted(CAD.glob("*.step"))
-    if len(files) != 27:
-        raise SystemExit(f"expected 27 STEP files, found {len(files)}")
+    if len(files) != 34:
+        raise SystemExit(f"expected 34 STEP files, found {len(files)}")
     for path in files:
         doc = FreeCAD.newDocument("check")
         Import.insert(str(path), doc.Name)

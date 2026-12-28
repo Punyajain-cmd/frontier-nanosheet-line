@@ -1,0 +1,12 @@
+{
+  "die_cm2": 0.36,
+  "dies_per_wafer": 200,
+  "macs": 31744,
+  "clock_ghz": 4.0,
+  "dynamic_w": 32.79,
+  "leak_w": 3.075,
+  "r_total": 1.1166,
+  "water_c": 30.0,
+  "vdd": 0.7,
+  "fmax_ghz": 19.89
+}

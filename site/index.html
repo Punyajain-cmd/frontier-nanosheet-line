@@ -11,12 +11,18 @@
     h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
     h2 { font-size: 22px; margin: 36px 0 8px; }
     p, li { max-width: 68ch; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 15px; }
     .meta { color: #444; margin-bottom: 24px; }
+    .scroll { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; background: #fff; }
     th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 8px 10px; }
     th { font-weight: 600; }
     img { width: 100%; height: auto; background: #fff; margin: 8px 0 4px; }
     .caption { color: #444; font-size: 14px; margin-bottom: 20px; }
+    .tool { background: #fff; border: 1px solid #ddd; padding: 16px 18px; margin: 12px 0 20px; }
+    .tool label { display: block; margin-bottom: 12px; }
+    .tool input { width: 100%; max-width: 360px; display: block; }
+    .tool output { display: block; font-weight: 600; }
     a { color: #1a3f7a; }
     code { font-family: Consolas, monospace; font-size: 0.92em; }
   </style>
@@ -25,10 +31,16 @@
   <main>
     <h1>A nanosheet chip, the scanner that prints it, and the line that builds it</h1>
     <p class="meta">Punya Malaiya Jain · IIT Madras · first-principles design note</p>
-    <p>Three silicon sheets, each 5 nm thick, a 14 nm gate, 0.90 nm electrical oxide, 0.70 V. The metal half-pitch is 11 nm. That pitch needs EUV at NA 0.55. The line starts at quartz and ends at a probed die.</p>
+    <p>Three silicon sheets, each 5 nm thick, a 14 nm gate, 0.90 nm electrical oxide, 0.70 V. The metal half-pitch is 11 nm. That pitch needs EUV at NA 0.55. The line starts at quartz and ends at a packaged, cooled compute die.</p>
+    <nav>
+      <a href="#numbers">Numbers</a><a href="#transistor">Transistor</a><a href="#edge">Printed edge</a>
+      <a href="#sram">SRAM</a><a href="#machine">Machine</a><a href="#optics">Mirror</a>
+      <a href="#cells">Cells</a><a href="#die">Compute die</a><a href="#package">Package</a>
+      <a href="#factory">Factory</a><a href="#explore">Explore</a>
+    </nav>
 
-    <h2>Closing numbers</h2>
-    <table>
+    <h2 id="numbers">Closing numbers</h2>
+    <div class="scroll"><table>
       <tr><th>Quantity</th><th>Value</th></tr>
       <tr><td>Fanout-of-4 delay</td><td>1.90 ps</td></tr>
       <tr><td>Logic threshold</td><td>270 mV</td></tr>
@@ -41,35 +53,136 @@
       <tr><td>Column</td><td>5 Pa hydrogen over 5 m, transmission 0.962</td></tr>
       <tr><td>Scan</td><td>0.46 m/s, 72 ms per field</td></tr>
       <tr><td>Wafer</td><td>150 mm, 10 fields</td></tr>
-      <tr><td>Machines</td><td>26, each with an editable STEP file</td></tr>
+      <tr><td>Machines</td><td>26 for the wafer line and 5 for packaging</td></tr>
       <tr><td>Distillation</td><td>37 stages, 11100 mm shell, 19.2 mm flood diameter</td></tr>
       <tr><td>Stack epitaxy</td><td>30 min silicon at 0.5 nm/min, SiGe under 4 min</td></tr>
       <tr><td>Source and drain</td><td>21 nm long, NMOS 22 nm wide, PMOS 34.66 nm wide</td></tr>
       <tr><td>Overlay allowance</td><td>6.96 nm at 3 nm resist blur</td></tr>
-    </table>
+      <tr><td>Compute die</td><td>254 int8 TOPS in 35.9 W</td></tr>
+    </table></div>
 
-    <h2>Transistor</h2>
+    <h2 id="transistor">Transistor</h2>
     <p>Scale length 9.50 nm. Swing 64.4 mV/dec at 25 C. DIBL 25.7 mV/V. NMOS on-current 992 uA/um at 10 nA/um off-current. The delay allows a 13 GHz inverter path. Heat does not: that path is 1048 W/cm2.</p>
     <img src="device.png" alt="NMOS current versus gate voltage, and swing and DIBL versus sheet thickness">
     <p class="caption">NMOS current, and swing and DIBL versus sheet thickness.</p>
 
-    <h2>Printed edge</h2>
+    <h2 id="edge">Printed edge</h2>
     <p>193 nm immersion and EUV NA 0.33 with a conventional pupil have no image at 11 nm half-pitch. NA 0.55 prints it. Dipole photon noise leaves 7.55 nm of the space. A 3 nm resist blur on NA 0.55 leaves 6.96 nm for overlay.</p>
     <img src="metal_image.png" alt="Aerial image of an 11 nm line and space for three pupils">
     <p class="caption">Aerial image of an 11 nm line and space. A flat line is no image.</p>
 
-    <h2>SRAM</h2>
-    <p>Hold margin 270 mV. Read margin 121 mV. Cell area 0.0137 um2. Bitline 10.3 ps.</p>
+    <h2 id="sram">SRAM</h2>
+    <p>Hold margin 270 mV. Read margin 121 mV. Cell area 0.0137 um2. Bitline 10.3 ps. An 8 KiB bank is read in 54 ps.</p>
     <img src="sram_butterfly.png" alt="Hold and read butterfly of the 6T SRAM cell">
     <p class="caption">Hold and read butterfly at 0.70 V.</p>
 
-    <h2>Machine</h2>
+    <h2 id="machine">Machine</h2>
     <p>The scanner is drawn from the computed sizes: collector, vessel, and the 26-machine line that starts at quartz.</p>
-    <img src="machine.png" alt="Sized EUV scanner and collector">
-    <p class="caption">Scanner and collector from the computed sizes.</p>
+    <img src="machine.png" alt="Air transmission over 5 m, and plasma radius versus collector angle">
+    <p class="caption">Air transmission over 5 m, and plasma radius versus collector angle.</p>
+
+    <h2 id="optics">Mirror and focus</h2>
+    <p>A 40-pair Mo/Si mirror with a 6.91 nm period reflects 0.730 with sharp interfaces. NILS at 11 nm half-pitch stays above 1.5 within 21.7 nm of best focus.</p>
+    <img src="optics.png" alt="Mo/Si reflectivity versus wavelength and NILS versus defocus">
+    <p class="caption">Mirror reflectivity and the focus window.</p>
+
+    <h2 id="cells">Standard cells and arithmetic</h2>
+    <div class="scroll"><table>
+      <tr><th>Cell</th><th>Logical effort</th><th>Parasitic</th><th>FO4 delay</th><th>Area</th></tr>
+      <tr><td>INV</td><td>1.00</td><td>0.40</td><td>1.90 ps</td><td>0.0162 um2</td></tr>
+      <tr><td>NAND2</td><td>1.28</td><td>0.84</td><td>2.57 ps</td><td>0.0324 um2</td></tr>
+      <tr><td>NAND3</td><td>1.58</td><td>1.36</td><td>3.31 ps</td><td>0.0594 um2</td></tr>
+      <tr><td>NOR2</td><td>1.47</td><td>0.89</td><td>2.92 ps</td><td>0.0324 um2</td></tr>
+      <tr><td>NOR3</td><td>1.97</td><td>1.53</td><td>4.06 ps</td><td>0.0594 um2</td></tr>
+    </table></div>
+    <div class="scroll"><table>
+      <tr><th>Bits</th><th>Ripple</th><th>Kogge-Stone</th></tr>
+      <tr><td>8</td><td>25.6 ps</td><td>14.4 ps</td></tr>
+      <tr><td>16</td><td>44.6 ps</td><td>17.5 ps</td></tr>
+      <tr><td>32</td><td>82.7 ps</td><td>21.3 ps</td></tr>
+      <tr><td>64</td><td>158.8 ps</td><td>26.7 ps</td></tr>
+    </table></div>
+    <img src="system.png" alt="Adder delay versus width and repeated wire delay versus length">
+    <p class="caption">Adder delay and repeated wire delay.</p>
+    <div class="scroll"><table>
+      <tr><th>Level</th><th>Pitch</th><th>Resistance</th><th>Role</th></tr>
+      <tr><td>M1</td><td>24 nm</td><td>650.5 ohm/um</td><td>cell wiring</td></tr>
+      <tr><td>M2</td><td>24 nm</td><td>650.5 ohm/um</td><td>cell wiring</td></tr>
+      <tr><td>M3</td><td>24 nm</td><td>650.5 ohm/um</td><td>local routing</td></tr>
+      <tr><td>M4</td><td>48 nm</td><td>69.5 ohm/um</td><td>intermediate routing</td></tr>
+      <tr><td>M5</td><td>48 nm</td><td>69.5 ohm/um</td><td>intermediate routing</td></tr>
+      <tr><td>M6</td><td>192 nm</td><td>1.6 ohm/um</td><td>global routing and clock</td></tr>
+      <tr><td>M7</td><td>192 nm</td><td>1.6 ohm/um</td><td>global routing and power</td></tr>
+    </table></div>
+
+    <h2 id="die">Compute die</h2>
+    <div class="scroll"><table>
+      <tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>Die</td><td>6 x 6 mm, 200 per wafer</td></tr>
+      <tr><td>Multiply-accumulate cells</td><td>31744 at 4 GHz</td></tr>
+      <tr><td>Throughput</td><td>254 int8 TOPS, 7.1 TOPS/W</td></tr>
+      <tr><td>SRAM</td><td>209 MiB, 54 ps bank access</td></tr>
+      <tr><td>Transistors</td><td>10.7 billion</td></tr>
+      <tr><td>Power</td><td>35.9 W, 51 A</td></tr>
+      <tr><td>M7 IR drop</td><td>9.5 mV per rail</td></tr>
+    </table></div>
+
+    <h2 id="package">Package and cooling</h2>
+    <div class="scroll"><table>
+      <tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>Flip-chip bumps</td><td>1600, 128 mA per supply bump</td></tr>
+      <tr><td>Corner mismatch on cooling</td><td>9.8 um</td></tr>
+      <tr><td>Reflow</td><td>245 C</td></tr>
+      <tr><td>Junction to water</td><td>1.12 K/W</td></tr>
+      <tr><td>Junction temperature</td><td>70 C</td></tr>
+      <tr><td>Coolant</td><td>0.10 L/min</td></tr>
+    </table></div>
+
+    <h2 id="factory">Factory</h2>
+    <p>The compute die uses 22 masks. Throughput counts only the steps with a computed time.</p>
+    <div class="scroll"><table>
+      <tr><th>Tool</th><th>Wafers per hour</th><th>Basis</th></tr>
+      <tr><td>Siemens reactor</td><td>1.2</td><td>124 wafers from one charge in 103 h</td></tr>
+      <tr><td>Crystal puller</td><td>62.0</td><td>body pull for one crystal</td></tr>
+      <tr><td>Oxidation furnace</td><td>23.0</td><td>25-wafer batch</td></tr>
+      <tr><td>Epitaxy reactor</td><td>1.8</td><td>one wafer, stack growth</td></tr>
+      <tr><td>EUV scanner</td><td>6.8</td><td>22 masks, 150 layers/h rated</td></tr>
+      <tr><td>Copper plating cell</td><td>24.0</td><td>7 levels at 10 mA/cm2</td></tr>
+    </table></div>
+
+    <h2 id="explore">Explore</h2>
+    <div class="tool">
+      <label for="clock">Clock: <span id="clock-v"></span> GHz
+        <input id="clock" type="range" min="1" max="8" step="0.5" value="4"></label>
+      <output id="clock-out"></output>
+      <label for="defects" style="margin-top:16px">Defects: <span id="defects-v"></span> per cm2
+        <input id="defects" type="range" min="0" max="2" step="0.05" value="0.2"></label>
+      <output id="defects-out"></output>
+    </div>
+    <p class="caption">Dynamic power scales with the clock. Leakage is held at its 85 C value. Yield uses the Murphy model.</p>
 
     <h2>Paper and files</h2>
     <p>The write-up is <a href="frontier_nanosheet_line.pdf">frontier_nanosheet_line.pdf</a>. The calculation archive is the <a href="https://huggingface.co/datasets/punyajain/frontier-nanosheet-line">Hugging Face dataset</a>. The droplet and the drive-laser pulse are outside the optical design. The 5 percent conversion stays an input.</p>
   </main>
+  <script>
+    const D = {"die_cm2": 0.36, "dies_per_wafer": 200, "macs": 31744, "clock_ghz": 4.0, "dynamic_w": 32.79, "leak_w": 3.075, "r_total": 1.1166, "water_c": 30.0, "vdd": 0.7, "fmax_ghz": 19.89};
+    const $ = (id) => document.getElementById(id);
+    function update() {
+      const f = +$("clock").value;
+      const power = D.dynamic_w * f / D.clock_ghz + D.leak_w;
+      const tops = 2 * D.macs * f / 1000;
+      const junction = D.water_c + power * D.r_total;
+      $("clock-v").textContent = f.toFixed(1);
+      $("clock-out").textContent = `${tops.toFixed(0)} TOPS, ${power.toFixed(1)} W, junction ${junction.toFixed(0)} C` + (junction > 85 ? " (above the 85 C limit)" : "");
+      const d0 = +$("defects").value;
+      const x = D.die_cm2 * d0;
+      const y = x === 0 ? 1 : ((1 - Math.exp(-x)) / x) ** 2;
+      $("defects-v").textContent = d0.toFixed(2);
+      $("defects-out").textContent = `${(100 * y).toFixed(1)} percent yield, ${Math.round(y * D.dies_per_wafer)} good dies per wafer`;
+    }
+    $("clock").addEventListener("input", update);
+    $("defects").addEventListener("input", update);
+    update();
+  </script>
 </body>
 </html>

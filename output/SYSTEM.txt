@@ -1,0 +1,78 @@
+From the inverter to a compute die
+
+Standard cells
+  Each cell is widened with parallel fingers until its worst-case drive matches the inverter.
+  cell    fingers N/P    effort   parasitic   FO4 delay   area um2
+  INV     1.00/1.00      1.00     0.40        1.90 ps    0.0162
+  NAND2   1.70/1.00      1.28     0.84        2.57 ps    0.0324
+  NAND3   2.43/1.00      1.58     1.36        3.31 ps    0.0594
+  NOR2    1.00/1.79      1.47     0.89        2.92 ps    0.0324
+  NOR3    1.00/2.62      1.97     1.53        4.06 ps    0.0594
+  D flip-flop: 8 inverter equivalents, clock-to-Q 2.9 ps, setup 2.1 ps
+
+Adders
+  bits   ripple delay   ripple devices   Kogge-Stone delay   Kogge-Stone devices
+     8       25.6 ps          288             14.4 ps               542
+    16       44.6 ps          576             17.5 ps              1294
+    32       82.7 ps         1152             21.3 ps              3022
+    64      158.8 ps         2304             26.7 ps              6926
+  The Kogge-Stone path includes the wire capacitance of each prefix span.
+
+Multiplier and multiply-accumulate cell
+  8 x 8 Wallace multiplier      45.3 ps, 3278 devices
+  reduction                     4 levels, about 48 full adders
+  MAC with 24-bit accumulator   45.3 ps, 6332 devices, 51.3 um2
+  registers per MAC             56
+
+SRAM bank, 256 x 256
+  capacity                      8 KiB
+  area with 25 percent periphery 1124 um2
+  decoder                       6.4 ps
+  wordline driver, 4 stages     7.1 ps
+  wordline RC on M4             27.6 ps
+  bitline                       10.3 ps
+  sense latch                   0.7 ps
+  output driver                 1.9 ps
+  access                        54.0 ps
+  read energy                   320 fJ per row, 1.25 fJ per bit
+  hold leakage at 25 C          25.8 uA
+
+Metal stack
+  level  width nm  pitch nm  resistivity uohm.cm  R ohm/um   C fF/um   role
+  M1          12        24          18.73           650.5    0.120   cell wiring
+  M2          12        24          18.73           650.5    0.120   cell wiring
+  M3          12        24          18.73           650.5    0.120   local routing
+  M4          24        48           8.01            69.5    0.120   intermediate routing
+  M5          24        48           8.01            69.5    0.120   intermediate routing
+  M6          96       192           2.86             1.6    0.120   global routing and clock
+  M7          96       192           2.86             1.6    0.120   global routing and power
+  M4 to M7 are added because a die-wide wire on M1 is too slow.
+  1 mm wire, with and without repeaters
+    M1: 222 segments of 4.5 um, repeater x1.8, 570.9 ps against 29.90 ns unbuffered
+    M4: 72 segments of 13.9 um, repeater x5.5, 186.6 ps against 3.44 ns unbuffered
+    M6: 11 segments of 90.9 um, repeater x36.9, 27.9 ps against 0.35 ns unbuffered
+
+Compute die
+  die                           6 x 6 mm, 20 per field, 200 per wafer
+  clock                         4.0 GHz
+  MAC cycle needed              50.3 ps of 250.0 ps
+  systolic arrays               31 of 32 x 32, 31744 MACs
+  arrays that fit the area      263
+  throughput                    254 TOPS int8, 7.1 TOPS/W
+  SRAM                          209 MiB in 26747 banks
+  transistors                   10.72 billion
+  energy per MAC at 0.25 activity 120 fJ
+  wire energy, 1.5 mm on M6     164 fJ per bit
+  dynamic power                 30.9 W
+  clock power                   1.9 W
+  leakage at 85 C               3.1 W
+  total power                   35.9 W of a 36 W budget
+  supply current                51.2 A
+  clock tree                    6 H levels, 567 mm of M6, insertion 164.7 ps
+  across the die on M6          167.3 ps with 65 repeaters
+  across the die on M1          3.43 ns with 1329 repeaters
+  M7 IR drop per rail           9.5 mV of a 17.5 mV allowance
+  The power budget sets the number of arrays. The area left over holds SRAM.
+  SRAM capacity uses the rule-deck bitcell, which is smaller than a published cell.
+  Die size, clock, activity, utilization, and the 100 W/cm2 budget are design choices.
+  Delays are the step-input estimate, so the cycle slack is an upper bound.

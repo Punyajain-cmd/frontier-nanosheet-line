@@ -21,6 +21,8 @@ The wafer is 150 mm, which holds 10 fields of 26 x 33 mm.
 
 The end product is one die: logic inverters, the 6T SRAM, contacts, three
 copper levels, aluminum probe pads. The sacrificial SiGe is gone.
+The full compute die adds four copper levels and a packaging line, listed
+at the end of this file.
 
 
 RAW SILICON
@@ -405,8 +407,9 @@ Nickel silicide.
 Pellicle.
   It took 20 percent of the dose. The minimum column uses a clean mask.
 
-Metal levels above M3.
+Metal levels above M3 on the test chip.
   The inverter, the SRAM, and the 1 mm wire close in three copper levels.
+  The full compute die restores M4 to M7.
 
 Well lithography and well doping.
   The ribbon etch stops on oxide, so the two device types do not share a body.
@@ -417,3 +420,25 @@ A second lithography tool for the coarse masks.
 A separate droplet-generator light source.
   The scanner includes one source module fixed by wavelength, 259 W, and
   3.3 mm^2 sr. The collector geometry is in FINISH.txt.
+
+
+FULL COMPUTE DIE AND PACKAGING
+------------------------------
+
+The 6 x 6 mm compute die needs wires that cross the die. Four more copper
+levels repeat the M1 loop before the pads:
+  M4 and M5   24 x 48 nm copper on a 48 nm pitch
+  M6 and M7   96 x 192 nm copper on a 192 nm pitch
+Each added level takes a via mask and a trench mask, so the die uses 22 masks.
+
+After the probe:
+  P1 Plate copper pillars and solder caps.   copper plating cell
+  P2 Dice the wafer.                         dicing saw
+  P3 Flip the die onto the substrate.        flip-chip bonder
+  P4 Reflow at 245 C.                        reflow oven
+  P5 Underfill and cure at 150 C.            underfill dispenser
+  P6 Attach the copper lid.                  flip-chip bonder
+  P7 Test the packaged part.                 final tester
+
+Five packaging machines bring the line to 31 machines.
+Numbers are in SYSTEM.txt, PACKAGE.txt, FACTORY.txt, and OPTICS.txt.

@@ -22,7 +22,7 @@ export default function ManufacturingLine() {
       </Stack>
 
       <Grid columns={4} gap={16}>
-        <Stat value="26" label="Machines, each with a STEP file" />
+        <Stat value="31" label="Machines, 26 wafer and 5 packaging" />
         <Stat value="150 mm" label="Wafer diameter" />
         <Stat value="1000 C" label="Oxide and bond anneal" />
         <Stat value="400 C" label="Ceiling after copper" />
@@ -97,8 +97,8 @@ export default function ManufacturingLine() {
 
       <H2>STEP files</H2>
       <Text>
-        Twenty-seven STEP files in output/cad: twenty-six machines, plus the
-        collector assembly. Each named body is a separate solid. Tubes are
+        Thirty-four STEP files in output/cad: thirty-one machines, the
+        collector assembly, the chip package, and the cold plate. Each named body is a separate solid. Tubes are
         hollow. The collector is an ellipsoid with a cooling jacket.
         Intermediate focus is 259 W after the hydrogen column, 13.5 nm, at most 3.3 mm squared steradian.
       </Text>
@@ -133,6 +133,13 @@ export default function ManufacturingLine() {
           ["probe_station.step", "Electrical test on the pads"],
           ["source_collector.step", "Ellipsoid collector, cooling jacket, plasma focus, intermediate focus"],
           ["actinic_mask_inspector.step", "13.5 nm inspection of the mask multilayer"],
+          ["dicing_saw.step", "Cut the wafer into 6 mm dies"],
+          ["flip_chip_bonder.step", "Place the die on its substrate"],
+          ["reflow_oven.step", "Solder reflow at 245 C"],
+          ["underfill_dispenser.step", "Fill the gap under the die"],
+          ["final_tester.step", "Test the packaged part"],
+          ["chip_package.step", "Die, substrate, and copper lid"],
+          ["cold_plate.step", "Twelve 0.5 mm water channels"],
         ]}
       />
     </Stack>

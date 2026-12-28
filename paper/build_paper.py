@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import shutil
+import sys
 from pathlib import Path
 
 from PIL import Image as PILImage
@@ -25,6 +27,8 @@ from reportlab.platypus import (
 from reportlab.lib import colors
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PAPER = ROOT / "paper"
 OUTPUT = ROOT / "output"
 PDF = PAPER / "frontier_nanosheet_line.pdf"
@@ -37,7 +41,7 @@ IIT Madras
 
 ## Abstract
 
-This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus, a stage speed of 0.46 m/s, and a hydrogen column at 5 Pa. The line starts at quartz and ends at a probed die, on 26 machines. Every number below is either computed in this project or named as an input.
+This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus, a stage speed of 0.46 m/s, and a hydrogen column at 5 Pa. The line starts at quartz and ends at a probed die, on 26 machines. The same cells then build a 6 mm compute die, which five packaging machines turn into a cooled part. Every number below is either computed in this project or named as an input.
 
 ## 1. What is being scored
 
@@ -111,9 +115,11 @@ Raw silicon for a 7.91 kg crystal charge is 16.9 kg quartz and 6.8 kg carbon. Th
 
 Fourteen masks run on the one NA 0.55 scanner. Machine 26 inspects the mask multilayer at 13.5 nm. Each machine has an editable STEP solid. Those solids are sized bodies, not shop drawings of every valve and fastener.
 
-## 7. Limits
+{EXPANSION}
 
-The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.
+## 10. Limits
+
+The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model, and the published blanket rates are not a lateral fill rate. The STEP files do not specify fasteners, seals, or control software. The compute die is estimated from cell counts and has no placed layout. The droplet and the drive-laser pulse are not designed.
 
 ## References
 
@@ -131,7 +137,56 @@ The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percen
 12. K. Hata, production of polycrystalline high-purity silicon, Bulletin of the Japan Institute of Metals, 1981. About 25 percent of the feed becomes silicon, 25 percent silicon tetrachloride, and 50 percent remains trichlorosilane.
 13. European Patent EP0259759. Silane at 550 C grows epitaxial silicon at approximately 0.5 nm/min.
 14. H. E. Eduljee, equations replace Gilliland's plot, Hydrocarbon Processing, 1975.
+15. B. L. Henke, E. M. Gullikson, and J. C. Davis, X-ray interactions, Atomic Data and Nuclear Data Tables, 1993.
+16. L. G. Parratt, surface studies of solids by total reflection of X-rays, Physical Review, 1954.
+17. I. Sutherland, B. Sproull, and D. Harris, Logical Effort, 1999.
+18. H. B. Bakoglu, Circuits, Interconnections, and Packaging for VLSI, 1990.
+19. B. T. Murphy, cost-size optima of monolithic integrated circuits, Proceedings of the IEEE, 1964.
 """
+
+
+def expansion_sections() -> list[tuple[str, str]]:
+    from frontier import arithmetic, factory, interconnect, library, memory, optics, package, system
+
+    cells = library.library()
+    d = system.die()
+    b = memory.bank()
+    th = package.thermal_plan(d["power_w"])
+    bumps = package.bump_plan(d["current"])
+    period, peak = optics.best_period()
+    window = optics.focus_window()
+    m1 = interconnect.repeater_plan(interconnect.LEVELS["M1"], 1e-3)
+    m6 = interconnect.repeater_plan(interconnect.LEVELS["M6"], 1e-3)
+    slow = min(factory.throughput(), key=lambda row: row["wph"])
+    return [
+        (
+            "7. Cells, arithmetic, and the compute die",
+            f"Series stacks solved from the transistor current give a NAND2 logical effort of {cells['NAND2'].logical_effort:.2f} "
+            f"and a NOR2 effort of {cells['NOR2'].logical_effort:.2f}. A 32-bit Kogge-Stone adder takes "
+            f"{arithmetic.prefix_adder(32).delay*1e12:.1f} ps against {arithmetic.ripple_adder(32).delay*1e12:.1f} ps for a ripple adder. "
+            f"An 8-bit multiply-accumulate cell takes {d['mac'].delay*1e12:.1f} ps and {d['mac'].transistors} devices. "
+            f"An 8 KiB SRAM bank is read in {b['access']*1e12:.0f} ps. Four wider copper levels carry die-wide signals: "
+            f"1 mm on M6 takes {m6['delay']*1e12:.0f} ps with repeaters, against {m1['delay']*1e12:.0f} ps on M1. "
+            f"The 6 mm die runs {d['macs']} multiply-accumulate cells at 4 GHz for {d['tops']:.0f} int8 TOPS in {d['power_w']:.1f} W, "
+            f"with {d['memory']['bits']/8/2**20:.0f} MiB of SRAM. The 100 W/cm2 power budget sets the number of cells.",
+        ),
+        (
+            "8. Packaging and the factory",
+            f"The die sits on {bumps['count']} flip-chip bumps. Each supply bump carries {bumps['current_per_bump']*1e3:.0f} mA. "
+            f"Cooling from the solder liquidus moves the corner bump {bumps['mismatch_um']:.1f} um, so the gap is underfilled. "
+            f"A water cold plate holds the junction at {th['junction_c']:.0f} C through {th['r_total']:.2f} K/W. "
+            f"The die uses {factory.mask_count()} masks and {d['dies_per_wafer']} dies fit on a wafer. "
+            f"At 0.2 defects/cm2 the Murphy yield is {factory.murphy_yield(d['area']*1e4, 0.2):.2f}. "
+            f"The slowest timed tool is the {slow['tool']} at {slow['wph']:.1f} wafers per hour.",
+        ),
+        (
+            "9. Mirror and focus window",
+            f"Henke scattering factors and the Parratt recursion give a Mo/Si period of {period:.2f} nm and an ideal "
+            f"reflectivity of {peak:.3f} at 40 pairs. An interface roughness of {optics.roughness_for(0.68, period):.2f} nm rms "
+            f"brings that to the 0.68 used in the power budget. NILS at 11 nm half-pitch stays above 1.5 within "
+            f"{window['half_range']*1e9:.1f} nm of best focus.",
+        ),
+    ]
 
 
 def styles():
@@ -171,7 +226,7 @@ def build_pdf() -> None:
         Spacer(1, 8),
         Paragraph("Abstract", style["SectionHead"]),
         Paragraph(
-            "This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus. The line starts at quartz and ends at a probed die, on 26 machines.",
+            "This note designs one logic chip from electrostatics, then designs the printer and the factory that the computed dimensions require. The transistor is three silicon sheets, each 5 nm thick, with 0.90 nm electrical oxide and a 14 nm gate, operated at 0.70 V. The metal half-pitch is 11 nm. That pitch has no image on 193 nm immersion or on EUV at NA 0.33 with a conventional pupil. EUV at NA 0.55 prints it with contrast 0.78. The scanner needs 259 W at intermediate focus. The line starts at quartz and ends at a probed die, on 26 machines. The same cells then build a 6 mm compute die, which five packaging machines turn into a cooled part.",
             style["Body"],
         ),
         Paragraph("1. What is being scored", style["SectionHead"]),
@@ -251,10 +306,20 @@ def build_pdf() -> None:
             style["Body"],
         )
     )
-    story.append(Paragraph("7. Limits", style["SectionHead"]))
+    figures = {
+        0: ("system.png", "Figure 5. Adder delay and repeated wire delay."),
+        2: ("optics.png", "Figure 6. Mo/Si reflectivity and the focus window."),
+    }
+    for index, (title, body) in enumerate(expansion_sections()):
+        story.append(Paragraph(title, style["SectionHead"]))
+        story.append(Paragraph(body, style["Body"]))
+        if index in figures:
+            name, caption = figures[index]
+            story.extend(figure(OUTPUT / name, caption))
+    story.append(Paragraph("10. Limits", style["SectionHead"]))
     story.append(
         Paragraph(
-            "The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model. The STEP files do not specify fasteners, seals, or control software. The droplet and the drive-laser pulse are not designed.",
+            "The electrostatics omit sidewall wrap. The imaging model is scalar. The 5 percent conversion is not derived. The hydrogen attenuation is not derived. Overlay is specified by the space left after resist blur: 6.96 nm at 3 nm blur. No measured overlay-tool number is claimed. The Siemens yield is a published pilot input. Source and drain length is closed from the pitch. The raised thickness is not fixed by the current model. The STEP files do not specify fasteners, seals, or control software. The compute die is estimated from cell counts and has no placed layout. The droplet and the drive-laser pulse are not designed.",
             style["Body"],
         )
     )
@@ -274,6 +339,11 @@ def build_pdf() -> None:
         "K. Hata, Bulletin of the Japan Institute of Metals, 1981. Split about 25 percent silicon, 25 percent silicon tetrachloride, 50 percent unreacted trichlorosilane.",
         "EP0259759. Silane at 550 C grows silicon at approximately 0.5 nm/min.",
         "H. E. Eduljee, equations replace Gilliland's plot, Hydrocarbon Processing, 1975.",
+        "B. L. Henke, E. M. Gullikson, and J. C. Davis, Atomic Data and Nuclear Data Tables, 1993.",
+        "L. G. Parratt, Physical Review, 1954.",
+        "I. Sutherland, B. Sproull, and D. Harris, Logical Effort, 1999.",
+        "H. B. Bakoglu, Circuits, Interconnections, and Packaging for VLSI, 1990.",
+        "B. T. Murphy, Proceedings of the IEEE, 1964.",
     ]
     story.append(
         ListFlowable(
@@ -298,8 +368,10 @@ def build_pdf() -> None:
 
 def main() -> None:
     PAPER.mkdir(exist_ok=True)
-    MD.write_text(MARKDOWN, encoding="utf-8")
+    expansion = "\n\n".join(f"## {title}\n\n{body}" for title, body in expansion_sections())
+    MD.write_text(MARKDOWN.replace("{EXPANSION}", expansion), encoding="utf-8")
     build_pdf()
+    shutil.copyfile(PDF, ROOT / "site" / PDF.name)
     print(f"wrote {MD}")
     print(f"wrote {PDF}")
 
